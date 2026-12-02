@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Coup de Main — Copilote serrurerie</title>
+<style>
+:root{--bg:#f4f1ec;--c:#fff;--t:#111;--m:#555;--b:#cfc8bd;--a:#0b4f8a;--w:#b45309;--r:#b91c1c;--g:#166534;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+[data-theme=sun]{--bg:#ffffff;--c:#ffffff;--t:#000000;--m:#222222;--b:#000000;--a:#003366;--w:#8a3b00;--r:#990000;--g:#005500}
+@media(prefers-color-scheme:dark){:root:not([data-theme=sun]):not([data-theme=light]){--bg:#111;--c:#1f1f1f;--t:#fff;--m:#bbb;--b:#555;--a:#7cc0ff;--w:#fbbf24;--r:#fca5a5;--g:#86efac;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--t);font:18px system-ui,sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#app{max-width:980px;margin:auto;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0}
+.tbtn{min-height:48px;padding:0 12px;font-size:15px}
+h2{font-size:20px;margin:0 0 8px}
+.card{background:var(--c);border:2px solid var(--b);border-radius:14px;padding:12px;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:var(--t)}
+button{min-height:56px;padding:0 16px;border-radius:12px;border:2px solid var(--a);background:var(--c);font-weight:700;cursor:pointer}
+button.p{background:var(--a);color:#fff}button.d{border-color:var(--r);color:var(--r)}button.w{border-color:var(--w);color:var(--w)}
+button.big{width:100%;margin-bottom:10px;min-height:66px;font-size:19px}
+input,select,textarea{width:100%;min-height:52px;border:2px solid var(--b);border-radius:10px;background:var(--bg);padding:6px 10px}
+textarea{min-height:90px}label{display:block;font-size:14px;color:var(--m);font-weight:700;margin:6px 0 2px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:2px solid var(--b);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;border-radius:0;min-height:68px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button span{font-size:24px}nav button.on{color:var(--a);box-shadow:inset 0 4px 0 var(--a)}
+.al{border-left:8px solid var(--w);background:var(--bg);padding:8px 10px;border-radius:8px;margin:6px 0;font-weight:600}
+.al.r{border-color:var(--r)}.ok{color:var(--g);font-weight:700}.m{color:var(--m);font-size:15px}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:4px 8px;margin:2px 4px 2px 0;font-size:15px}
+.th{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.th img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:2px solid var(--b)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;font-weight:700}
+#torchScr{position:fixed;inset:0;background:#fff;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;color:#000}
+</style></head><body>
+<div id="torchScr"><p style="font-size:22px;font-weight:700">Éclairage écran maximum</p><button class="big p" style="max-width:280px" data-a="torchOff">Éteindre</button></div>
+<div id="app"></div><div id="toast"></div>
+<nav id="nav"></nav>
+<script>
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),today=()=>new Date().toISOString().slice(0,10);
+let DB={cat:[],fiches:[],last:0},db=null,mem=false,tab='home',F={},D=null,REL={},node='root',tt,sun=false,showNewC=false,qFic='',torchTrack=null;const M={};
+
+/* Stockage local IndexedDB */
+async function openDB(){try{db=await new Promise((ok,ko)=>{const r=indexedDB.open('cdm',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=ko})}catch(e){mem=true}}
+const st=m=>db.transaction('kv',m).objectStore('kv');
+const get=k=>mem?Promise.resolve(M[k]):new Promise(r=>{const q=st('readonly').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()});
+const set=(k,v)=>mem?(M[k]=v,Promise.resolve()):new Promise(r=>{const q=st('readwrite').put(v,k);q.onsuccess=r;q.onerror=r});
+const del=k=>mem?(delete M[k],Promise.resolve()):new Promise(r=>{const q=st('readwrite').delete(k);q.onsuccess=r;q.onerror=r});
+const keys=()=>mem?Promise.resolve(Object.keys(M)):new Promise(r=>{const q=st('readonly').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
+const save=()=>set('db',DB);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
+
+/* Torche LED ou écran blanc */
+async function toggleTorch(){
+ if(torchTrack){torchTrack.stop();torchTrack=null;toast('Torche éteinte');return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const track=stream.getVideoTracks()[0];
+  const caps=track.getCapabilities();
+  if(caps.torch){await track.applyConstraints({advanced:[{torch:true}]});torchTrack=track;toast('Torche LED allumée');return}
+  track.stop();
+ }catch(_){}
+ $('#torchScr').style.display='flex';
+}
+
+/* Catalogue de départ (25 références indispensables) */
+function seed(){const c=[],d=today(),src='Base camion (réf. Foussier à lier)';
+ const cy=[[30,30],[30,35],[30,40],[30,45],[30,50],[35,35],[35,45],[40,40],[40,50]];
+ cy.forEach(([a,b])=>c.push({id:'cy'+a+b+'d',type:'Cylindre',label:`Cylindre européen ${a}/${b} débrayable (urgence)`,ext:a,int:b,deb:true,src,d}));
+ cy.slice(0,4).forEach(([a,b])=>c.push({id:'cy'+a+b+'a2p',type:'Cylindre',label:`Cylindre haute sécurité A2P* ${a}/${b} débrayable`,ext:a,int:b,deb:true,a2p:'*',src,d}));
+ [40,50].forEach(ax=>[70,85].forEach(en=>c.push({id:'la'+ax+en,type:'Serrure à larder',label:`Serrure à larder cylindre axe ${ax} / entraxe ${en} (réversible)`,axe:ax,ent:en,carre:7,pts:1,src,d})));
+ [40,50].forEach(ax=>c.push({id:'bc'+ax,type:'Serrure à larder',label:`Serrure à larder bec-de-cane axe ${ax} / entraxe 70`,axe:ax,ent:70,carre:7,pts:1,src,d}));
+ [3,5].forEach(p=>c.push({id:'mp'+p,type:'Multipoints',label:`Serrure multipoints ${p} points à larder, axe 50 / entraxe 70`,axe:50,ent:70,carre:7,pts:p,a2p:'*',src,d}));
+ c.push(
+  {id:'vr1',type:'Verrou / applique',label:'Verrou de sûreté à bouton (cylindre 40 ou 45 mm)',src,d},
+  {id:'ap1',type:'Verrou / applique',label:'Serrure en applique verticale (valider sens D/G)',src,d},
+  {id:'gb1',type:'Garniture',label:'Ensemble poignée blindée anti-arrachement entraxe 195',ent:195,carre:7,src,d}
+ );
+ return c}
+
+const cot=c=>[c.ext!=null?`${c.ext}/${c.int} mm`:'',c.axe?`axe ${c.axe}`:'',c.ent?`entraxe ${c.ent}`:'',c.carre?`carré ${c.carre}`:'',c.pts?`${c.pts} pt`:'',c.a2p?`A2P${c.a2p}`:'',c.deb?'débrayable':''].filter(Boolean);
+function filt(){const q=(F.q||'').toLowerCase();return DB.cat.filter(c=>(!q||JSON.stringify(c).toLowerCase().includes(q))&&(!F.type||c.type===F.type)&&(!F.pts||c.pts==F.pts)&&(!F.axe||c.axe==F.axe)&&(!F.ent||c.ent==F.ent)&&(!F.ext||c.ext==F.ext)&&(!F.int||c.int==F.int)&&(!F.a2p||(F.a2p==='non'?!c.a2p:!!c.a2p))&&(F.deb!=='1'||c.deb))}
+const cards=(l,add)=>l.length?l.map(c=>`<div class="card"><b>${E(c.label)}</b><div>${cot(c).map(x=>`<span class="tag">${E(x)}</span>`).join('')}</div><div class="m">${E(c.type)}${c.refF?' · Réf. Foussier : '+E(c.refF):''} · ${E(c.src)}</div>${add?`<button class="p" style="margin-top:8px" data-a="add" data-id="${E(c.id)}">+ Ajouter à la fiche en cours</button>`:''}</div>`).join(''):'<div class="card m">Aucune pièce trouvée. Utilise le bouton « Créer une pièce hors catalogue ».</div>';
+
+/* Mesure assistée avec règle des 3 mm et cote sous tête */
+function pick(v){if(!v)return null;const up=Math.ceil(v/5)*5,dn=Math.floor(v/5)*5;return up-v<=3?{s:up,n:up===v?'pile à la cote':`dépasse de ${up-v} mm (≤ 3 mm, OK)`}:{s:dn,n:`en retrait de ${v-dn} mm (prendre au-dessus dépasserait de ${up-v} mm)`}}
+function mesRes(){
+ const a=pick(+REL.A),b=pick(+REL.B);
+ if(!a&&!b)return'<div class="m">Saisis les cotes A et B (depuis l’axe de la vis de fixation jusqu’au bord extérieur de la garniture) pour calculer le cylindre.</div>';
+ const r=a&&b?DB.cat.filter(c=>c.ext===a.s&&c.int===b.s):[];
+ const stNote=REL.st?`<br>Cote sous tête relevée : <b>${E(REL.st)} mm</b> (vérifier longueur de vis fournie)`:'';
+ return`<div class="card"><b>Cylindre conseillé : ${a?a.s:'?'}/${b?b.s:'?'} mm</b><div class="m">Côté ext. (A) : ${a?a.n:'—'}<br>Côté int. (B) : ${b?b.n:'—'}${stNote}</div>
+ ${D?'<button class="p" style="margin-top:8px" data-a="copyRel">📋 Reporter ces cotes sur ma fiche</button>':''}
+ ${r.length?`<div class="ok" style="margin-top:8px">${r.length} modèle(s) en catalogue :</div>`:'<div class="al">Pas en stock catalogue : crée la pièce ou utilise un cylindre modulaire.</div>'}</div>${cards(r,!!D)}`}
+
+/* Arbre de diagnostic */
+const N={root:{q:'Quelle situation sur place ?',o:[['Porte claquée (non verrouillée)','c1'],['Clé cassée dans le cylindre','k1'],['Cylindre dur ou bloqué','d1'],['Porte forcée / effraction','f1'],['Remplacement / mise en sécurité','s1']]},
+c1:{q:'Accès légitime vérifié (pièce d’identité, bail, facture ou accord propriétaire) ?',o:[['Non / douteux','x'],['Oui, vérifié','c2']]},
+x:{r:'STOP : ne pas intervenir sans justificatif ou accord formel du propriétaire. Note le refus dans la fiche.'},
+c2:{q:'Seul le demi-tour est enclenché, ou le pêne dormant est tourné ?',o:[['Demi-tour seul (claquée)','c3'],['Pêne dormant sorti (verrouillée)','c4']]},
+c3:{r:'Porte simplement claquée : ouverture fine (radio, by-pass ou aiguille selon configuration) sans abîmer le bâti. Ensuite : vérifier le jeu de gâche, tester porte ouverte puis porte fermée.'},
+c4:{r:'Serrure verrouillée : si la clé est perdue ou le cylindre HS, destruction contrôlée du cylindre après mesure des cotes A et B (onglet Mesure).'},
+k1:{q:'Un bout de clé dépasse-t-il du rotor ?',o:[['Oui, accessible','k2'],['Non, cassé au fond','k3']]},
+k2:{r:'Extraction à la pince fine ou extracteur. Si le cylindre accroche encore après retrait : remplacer. Mesurer A et B et poser un débrayable sur porte d’entrée.'},
+k3:{r:'Extraction à l’aiguille spirale (aligner le rotor si possible). En cas d’échec : remplacer le cylindre et contrôler l’entraînement du panneton.'},
+d1:{q:'Le blocage se produit avec toutes les clés ou une seule ?',o:[['Une seule clé','d2'],['Toutes les clés','d3']]},
+d2:{r:'Clé usée ou mauvaise copie : tester avec la clé d’origine avant de changer quoi que ce soit.'},
+d3:{r:'Test 1 : porte ouverte, tourner la clé. Dur ? Cylindre ou coffre grippé (lubrifiant sec PTFE ou remplacement). Test 2 : fluide porte ouverte mais dur porte fermée ? Régler la gâche ou les paumelles !'},
+f1:{q:'As-tu pris des photos AVANT de toucher à la porte ?',o:[['Pas encore','f1'],['Oui, photos faites','f2']]},
+f2:{q:'Quel élément a souffert ?',o:[['Cylindre arraché / cassé','f3'],['Coffre de serrure déformé','f4'],['Bâti / huisserie éclaté','f5']]},
+f3:{r:'Remplacer le cylindre (poser un modèle débrayable + garniture blindée si besoin). Donner la fiche au client pour son assurance.'},
+f4:{r:'Remplacer l’ensemble serrure + cylindre. Contrôler l’ancrage des gâches. Mentionner l’effraction sur la fiche client.'},
+f5:{r:'Sécuriser provisoirement ou poser cornière anti-pinces / renfort de gâche avant de reposer une serrure neuve.'},
+s1:{q:'Quel type de porte ?',o:[['Bois standard','s2'],['PVC / Aluminium','s3'],['Porte blindée ou coupe-feu','s4']]},
+s2:{r:'Serrure multipoints ou cylindre A2P* avec poignée blindée. Relever épaisseur de porte, axe, entraxe et largeur de têtière.'},
+s3:{r:'Attention aux crémones multipoints spécifiques (ferrures). Relever impérativement la marque sur la têtière et la cote axe/entraxe.'},
+s4:{r:'VIGILANCE : ne jamais percer ni modifier la structure d’une porte blindée ou coupe-feu (perte de certification). Commander la pièce exacte constructeur.'}};
+
+/* Fiche d'intervention & alertes */
+const PB=['Porte claquée','Clé cassée','Cylindre bloqué','Porte forcée','Remplacement sécurité','Autre'],PT=['Entrée','Palière','Intérieure','Service','Portail','Blindée','Coupe-feu / issue de secours'];
+const newD=(base={})=>({id:uid(),date:today(),nom:base.nom||'',adr:base.adr||'',tel:base.tel||'',pb:'',porte:base.porte||'Entrée',serr:'',pieces:[],temps:'',notes:'',rel:{...REL},av:[],ap:[],ok:false});
+
+function alerts(d){const a=[],p=d.pieces||[];
+ if(d.pb==='Porte forcée')a.push(['r','Effraction : prends des photos AVANT de toucher à quoi que ce soit et préviens le client pour son assurance.']);
+ if(['Blindée','Coupe-feu / issue de secours'].includes(d.porte))a.push(['r','Porte blindée / coupe-feu / issue de secours : interdiction de modifier la structure ou dégrader la certification.']);
+ if(p.some(x=>x.a2p==='***'))a.push(['r','Serrure A2P*** : respecter strictement la notice et les pièces d’origine constructeur.']);
+ if(['Entrée','Palière'].includes(d.porte)&&p.some(x=>x.type==='Cylindre'&&!x.deb))a.push(['w','Porte d’entrée : conseille un cylindre débrayable (fonction urgence) pour éviter un futur blocage clé dedans.']);
+ if(p.some(x=>x.type==='Verrou / applique')||/applique|verrou/i.test(d.serr))a.push(['w','Valide le sens d’ouverture (DIN Droite / Gauche, tirant ou poussant) avant déballage/pose.']);
+ p.filter(x=>x.type==='Cylindre').forEach(x=>{
+  const A=+d.rel.A,B=+d.rel.B;
+  if(A&&x.ext-A>3)a.push(['r',`Règle des 3 mm : le cylindre (${x.ext} mm) dépasse de ${x.ext-A} mm côté extérieur ! Risque d’arrachage.`]);
+  if(B&&x.int-B>3)a.push(['r',`Règle des 3 mm : le cylindre (${x.int} mm) dépasse de ${x.int-B} mm côté intérieur.`]);
+ });
+ return a.map(([k,t])=>`<div class="al ${k==='r'?'r':''}">⚠️ ${E(t)}</div>`).join('')||'<div class="ok">✅ Aucun point de vigilance bloquant détecté.</div>'}
+
+const opt=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('');
+const thumbs=(ids)=>`<div class="th" data-ph="${ids.join(',')}">${ids.map(i=>`<img data-p="${i}" alt="">`).join('')}</div>`;
+
+/* Texte formaté prêt à copier-coller dans Renalto */
+function renalto(f){
+ const l=f.pieces.map(p=>`- Fourniture et pose : ${p.label}${p.refF?' (Réf. Foussier : '+p.refF+')':''}`).join('\n')||'- Déplacement et diagnostic (sans fourniture)';
+ return`Intervention serrurerie du ${f.date.split('-').reverse().join('/')} (${f.pb||'Dépannage'} — Porte ${f.porte.toLowerCase()}) :\n${l}\n- Main-d'œuvre dépannage, pose et essais de fonctionnement (${f.temps||'?'} min)${f.notes?'\nNote chantier : '+f.notes:''}`.trim()
+}
+
+const topBar=(title)=>`<div class="top"><h1>${title}</h1><div style="display:flex;gap:6px"><button class="tbtn" data-a="torch">🔦 Torche</button><button class="tbtn" data-a="sun">${sun?'🌙 Normal':'☀️ Soleil'}</button></div></div>`;
+
+/* Vues */
+const V={
+home:()=>`${topBar('🔧 Le Coup de Main')}
+${mem?'<div class="al r">⚠️ Stockage local indisponible : exporte souvent tes fiches.</div>':''}
+${Date.now()-DB.last>6048e5?'<div class="al">💾 Pense à exporter ta sauvegarde hebdomadaire (plus de 7 jours).</div>':''}
+<button class="big p" data-a="newf">➕ Nouvelle intervention</button>
+<button class="big" data-a="go" data-t="mes">📏 Mesurer un cylindre / serrure</button>
+<button class="big" data-a="go" data-t="cat">📖 Chercher une pièce (${DB.cat.length})</button>
+<button class="big" data-a="go" data-t="dia">🩺 Diagnostic guidé</button>
+<div class="card"><h2>💾 Sauvegarde tablette</h2><button class="p big" data-a="exp">Exporter ma sauvegarde (Drive / PC)</button><label>Restaurer depuis un fichier .json</label><input type="file" accept=".json" data-a="imp"><div class="m">${DB.fiches.length} fiche(s) client enregistrée(s) en local</div></div>`,
+
+cat:()=>`${topBar('📖 Catalogue pièces')}<div class="card"><input data-f="q" placeholder="Recherche rapide (ex: 30/40, axe 50, A2P, Foussier...)" value="${E(F.q||'')}"><div class="g">
+<div><label>Type</label><select data-f="type"><option value="">Tous</option>${opt(['Cylindre','Serrure à larder','Multipoints','Verrou / applique','Garniture'],F.type)}</select></div>
+<div><label>Points</label><select data-f="pts"><option value="">—</option>${opt(['1','3','5','7'],F.pts)}</select></div>
+<div><label>Axe (mm)</label><select data-f="axe"><option value="">—</option>${opt(['40','45','50','60'],F.axe)}</select></div>
+<div><label>Entraxe (mm)</label><select data-f="ent"><option value="">—</option>${opt(['70','85','195'],F.ent)}</select></div>
+<div><label>Long. ext. A</label><input type="number" data-f="ext" value="${E(F.ext||'')}"></div><div><label>Long. int. B</label><input type="number" data-f="int" value="${E(F.int||'')}"></div>
+<div><label>A2P</label><select data-f="a2p"><option value="">—</option><option value="oui">Oui</option><option value="non">Non</option></select></div>
+<div><label>Débrayable</label><select data-f="deb"><option value="">—</option><option value="1">Oui</option></select></div></div></div>
+<button class="big w" data-a="togNewC">${showNewC?'✖ Fermer le formulaire':'➕ Créer une pièce hors catalogue (30 sec)'}</button>
+${showNewC?`<div class="card" style="border-color:var(--w)"><h2>Nouvelle pièce terrain</h2>
+<label>Désignation (marque, modèle, type...)</label><input id="nc_l" placeholder="ex: Crémone Ferco 3 pts axe 35">
+<div class="g">
+<div><label>Type</label><select id="nc_t">${opt(['Cylindre','Serrure à larder','Multipoints','Verrou / applique','Garniture'],'Serrure à larder')}</select></div>
+<div><label>Réf. Foussier (optionnel)</label><input id="nc_r" placeholder="ex: 123456"></div>
+<div><label>Ext. A (mm)</label><input type="number" id="nc_a"></div><div><label>Int. B (mm)</label><input type="number" id="nc_b"></div>
+<div><label>Axe (mm)</label><input type="number" id="nc_ax"></div><div><label>Entraxe (mm)</label><input type="number" id="nc_en"></div>
+</div><button class="p big" style="margin-top:10px" data-a="saveNewC">💾 Enregistrer dans mon catalogue</button></div>`:''}
+<div id="res"></div>`,
+
+mes:()=>`${topBar('📏 Mesure assistée')}<div class="card">
+<svg viewBox="0 0 340 105" width="100%" role="img" aria-label="Schéma cylindre">
+<rect x="20" y="34" width="300" height="32" rx="6" fill="none" stroke="currentColor" stroke-width="3"/>
+<rect x="155" y="24" width="30" height="52" fill="none" stroke="currentColor" stroke-width="3"/>
+<circle cx="170" cy="50" r="5" fill="currentColor"/>
+<line x1="20" y1="18" x2="170" y2="18" stroke="currentColor" stroke-width="2"/><text x="70" y="14" font-size="15" font-weight="bold" fill="currentColor">A : Extérieur</text>
+<line x1="170" y1="18" x2="320" y2="18" stroke="currentColor" stroke-width="2"/><text x="215" y="14" font-size="15" font-weight="bold" fill="currentColor">B : Intérieur</text>
+<text x="85" y="96" font-size="13" fill="currentColor">Mesurer de l’axe de la vis au bord de la garniture</text>
+</svg>
+<div class="g">
+<div><label>A : côté extérieur (mm)</label><input type="number" inputmode="decimal" data-r="A" value="${E(REL.A||'')}"></div>
+<div><label>B : côté intérieur (mm)</label><input type="number" inputmode="decimal" data-r="B" value="${E(REL.B||'')}"></div>
+<div><label>Cote sous tête vis (mm)</label><input type="number" inputmode="decimal" data-r="st" value="${E(REL.st||'')}"></div>
+<div><label>Épaisseur porte (mm)</label><input type="number" inputmode="decimal" data-r="ep" value="${E(REL.ep||'')}"></div>
+<div><label>Axe serrure (mm)</label><input type="number" inputmode="decimal" data-r="axe" value="${E(REL.axe||'')}"></div>
+<div><label>Entraxe (mm)</label><input type="number" inputmode="decimal" data-r="ent" value="${E(REL.ent||'')}"></div>
+<div><label>Carré (mm)</label><input type="number" inputmode="decimal" data-r="carre" value="${E(REL.carre||'')}"></div>
+<div><label>Largeur têtière (mm)</label><input type="number" inputmode="decimal" data-r="tet" value="${E(REL.tet||'')}"></div>
+</div></div><div id="mres">${mesRes()}</div>`,
+
+dia:()=>{const n=N[node];return`${topBar('🩺 Diagnostic guidé')}<div class="card">${n.r?`<h2>Conduite à tenir</h2><p style="font-size:19px;line-height:1.4">${E(n.r)}</p><button class="p big" data-a="go" data-t="mes">📏 Aller aux mesures</button><button class="big" data-a="dn" data-n="root">↺ Nouveau diagnostic</button>`:`<h2>${E(n.q)}</h2>${n.o.map(([t,x])=>`<button class="big" data-a="dn" data-n="${x}">${E(t)}</button>`).join('')}${node!=='root'?'<button class="d" data-a="dn" data-n="root">↺ Recommencer</button>':''}`}</div>`},
+
+fic:()=>{const d=D;return d?`${topBar('📋 Fiche chantier')}<div class="card"><div class="g"><div><label>Nom du client</label><input data-d="nom" placeholder="ex: M. Dupont" value="${E(d.nom)}"></div><div><label>Téléphone</label><input type="tel" data-d="tel" value="${E(d.tel)}"></div></div><label>Adresse du chantier</label><input data-d="adr" value="${E(d.adr)}">
+<div class="g"><div><label>Situation / Panne</label><select data-d="pb"><option value="">— Choisir —</option>${opt(PB,d.pb)}</select></div><div><label>Type de porte</label><select data-d="porte">${opt(PT,d.porte)}</select></div></div><label>Serrure existante / constat</label><input data-d="serr" placeholder="ex: Vachette 3 pts axe 50..." value="${E(d.serr)}"></div>
+<div class="card"><h2>⚠️ Points de vigilance terrain</h2><div id="al">${alerts(d)}</div></div>
+<div class="card"><h2>Pièces posées / à chiffrer</h2><div id="pcs">${d.pieces.map((p,i)=>`<div class="tag">${E(p.label)} <b data-a="rp" data-i="${i}" style="cursor:pointer;color:var(--r);padding-left:6px">✕</b></div>`).join('')||'<span class="m">Aucune pièce sélectionnée</span>'}</div><div class="g" style="margin-top:8px"><button data-a="go" data-t="cat">📖 Choisir au catalogue</button><input id="free" placeholder="Ou saisir pièce libre..."><button data-a="free">➕ Ajouter</button></div></div>
+<div class="card"><h2>📸 Photos chantier (avec flash)</h2><label>Avant intervention (marquages, état porte)</label><input type="file" accept="image/*" capture="environment" data-a="ph" data-k="av">${thumbs(d.av)}<label>Après intervention (pose terminée)</label><input type="file" accept="image/*" capture="environment" data-a="ph" data-k="ap">${thumbs(d.ap)}</div>
+<div class="card"><label>Temps passé sur place (minutes)</label><input type="number" inputmode="numeric" data-d="temps" placeholder="ex: 45" value="${E(d.temps)}"><label>Notes techniques (pour le devis ou suivi)</label><textarea data-d="notes">${E(d.notes)}</textarea>
+<div class="m" style="margin:8px 0">Cotes liées : A=${E(d.rel.A||'—')} / B=${E(d.rel.B||'—')} · Sous tête=${E(d.rel.st||'—')} · Axe=${E(d.rel.axe||'—')} · Entraxe=${E(d.rel.ent||'—')}</div>
+<label style="display:flex;gap:12px;align-items:center;color:var(--t);background:var(--bg);padding:10px;border-radius:10px"><input type="checkbox" style="width:34px;min-height:34px;flex-shrink:0" data-d="ok" ${d.ok?'checked':''}>J’ai vérifié le droit d’accès (occupant ou accord propriétaire)</label></div>
+<button class="big p" data-a="sf">💾 Enregistrer la fiche client</button>`:`${topBar('📋 Fiches')}<button class="big p" data-a="newf">➕ Démarrer une intervention</button>`},
+
+lst:()=>{
+ const filtered=DB.fiches.slice().reverse().filter(f=>!qFic||(f.nom+f.adr+f.pb).toLowerCase().includes(qFic.toLowerCase()));
+ return`${topBar('🗂️ Historique clients')}<div class="card"><input id="qFicIn" placeholder="🔍 Rechercher un client, une adresse..." value="${E(qFic)}"></div>
+ ${filtered.length?filtered.map(f=>`<div class="card"><b>${E(f.nom||'Client sans nom')}</b> — ${E(f.date.split('-').reverse().join('/'))}<div class="m">${E(f.adr||'Adresse non renseignée')} · ${E(f.pb||'Intervention')} · ${f.pieces.length} pièce(s)</div>
+ <div class="g" style="margin-top:8px"><button class="p" data-a="cp" data-id="${f.id}">📋 Copier pour Renalto</button><button data-a="reopen" data-id="${f.id}">➕ Nouvelle inter. ici</button><button data-a="ef" data-id="${f.id}">✏️ Ouvrir</button><button class="d" data-a="df" data-id="${f.id}">🗑️</button></div></div>`).join(''):'<div class="card m">Aucune fiche trouvée.</div>'}`
+}};
+
+const TABS=[['home','🏠','Accueil'],['mes','📏','Mesure'],['cat','📖','Catalogue'],['dia','🩺','Diag'],['fic','📋','Fiche'],['lst','🗂️','Clients']];
+function render(){
+ document.documentElement.dataset.theme=sun?'sun':'';
+ $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button data-a="go" data-t="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}</button>`).join('');
+ $('#app').innerHTML=V[tab]();
+ if(tab==='cat'){$('#res').innerHTML=cards(filt(),!!D);['a2p','deb'].forEach(k=>{const e=$(`[data-f=${k}]`);if(e)e.value=F[k]||''})}
+ document.querySelectorAll('[data-ph]').forEach(async w=>{for(const im of w.querySelectorAll('img')){const v=await get('p:'+im.dataset.p);if(v)im.src=v}});
+ window.scrollTo(0,0);
+}
+
+function compress(file){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(file)})}
+let dt;const draft=()=>{clearTimeout(dt);dt=setTimeout(()=>set('draft',D),400)};
+
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='qFicIn'){qFic=t.value;render();$('#qFicIn').focus();return}
+ if(t.dataset.f!=null){F[t.dataset.f]=t.value;$('#res').innerHTML=cards(filt(),!!D)}
+ else if(t.dataset.r){REL[t.dataset.r]=t.value;if(D)D.rel={...REL};$('#mres').innerHTML=mesRes();set('rel',REL)}
+ else if(t.dataset.d){D[t.dataset.d]=t.type==='checkbox'?t.checked:t.value;$('#al').innerHTML=alerts(D);draft()}
+});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='sun'){sun=!sun;render()}
+ else if(a==='torch'){toggleTorch()}
+ else if(a==='torchOff'){$('#torchScr').style.display='none'}
+ else if(a==='go'){tab=b.dataset.t;render()}
+ else if(a==='dn'){node=b.dataset.n;render()}
+ else if(a==='newf'){D=newD();tab='fic';render()}
+ else if(a==='reopen'){const old=DB.fiches.find(x=>x.id===b.dataset.id);D=newD(old);tab='fic';toast('Nouvelle fiche pré-remplie pour ce client');render()}
+ else if(a==='copyRel'){if(D){D.rel={...REL};draft();toast('Cotes reportées sur la fiche')}}
+ else if(a==='add'){if(!D){D=newD()}const c=DB.cat.find(x=>x.id===b.dataset.id);D.pieces.push({...c});draft();toast('Pièce ajoutée à la fiche');}
+ else if(a==='rp'){D.pieces.splice(+b.dataset.i,1);draft();render()}
+ else if(a==='free'){const v=$('#free').value.trim();if(v){D.pieces.push({label:v,type:'Libre'});draft();render()}}
+ else if(a==='togNewC'){showNewC=!showNewC;render()}
+ else if(a==='saveNewC'){
+  const l=$('#nc_l').value.trim();if(!l){toast('Indique un nom de pièce');return}
+  const n=id=>{const v=$(id).value;return v?+v:undefined};
+  DB.cat.unshift({id:uid(),type:$('#nc_t').value,label:l,refF:$('#nc_r').value.trim(),ext:n('#nc_a'),int:n('#nc_b'),axe:n('#nc_ax'),ent:n('#nc_en'),src:'Création terrain',d:today()});
+  await save();showNewC=false;toast('Pièce ajoutée au catalogue');render();
+ }
+ else if(a==='sf'){if(!D.ok){toast('⚠️ Coche d’abord la vérification d’accès');return}const i=DB.fiches.findIndex(f=>f.id===D.id);i<0?DB.fiches.push(D):DB.fiches[i]=D;await save();await del('draft');D=null;toast('Fiche enregistrée !');tab='lst';render()}
+ else if(a==='cp'){const t=renalto(DB.fiches.find(f=>f.id===b.dataset.id));try{await navigator.clipboard.writeText(t);toast('📋 Texte copié pour Renalto !')}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('📋 Copié !')}}
+ else if(a==='ef'){D=DB.fiches.find(f=>f.id===b.dataset.id);tab='fic';render()}
+ else if(a==='df'){if(confirm('Supprimer définitivement cette fiche ?')){const f=DB.fiches.find(x=>x.id===b.dataset.id);for(const k of [...f.av,...f.ap])await del('p:'+k);DB.fiches=DB.fiches.filter(x=>x!==f);await save();render()}}
+ else if(a==='exp'){const o={v:2,db:DB,ph:{}};for(const k of await keys())if(String(k).startsWith('p:'))o.ph[k]=await get(k);
+  const fl=new File([JSON.stringify(o)],`coup-de-main-sauvegarde-${today()}.json`,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl]});else throw 0}catch(_){const u=URL.createObjectURL(fl),l=document.createElement('a');l.href=u;l.download=fl.name;document.body.appendChild(l);l.click();l.remove()}
+  DB.last=Date.now();await save();render()}
+});
+
+document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.a;
+ if(a==='ph'&&t.files[0]){const id=uid();await set('p:'+id,await compress(t.files[0]));D[t.dataset.k].push(id);draft();render()}
+ else if(a==='imp'&&t.files[0]){try{const o=JSON.parse(await t.files[0].text());if(!o.db||!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;DB=o.db;for(const k in o.ph)await set(k,o.ph[k]);await save();toast('Sauvegarde restaurée');render()}catch(_){toast('Fichier invalide')}}
+ else if(t.dataset.f!=null){F[t.dataset.f]=t.value;$('#res').innerHTML=cards(filt(),!!D)}
+ else if(t.dataset.d){D[t.dataset.d]=t.type==='checkbox'?t.checked:t.value;$('#al').innerHTML=alerts(D);draft()}
+});
+
+(async()=>{await openDB();DB=(await get('db'))||{cat:seed(),fiches:[],last:Date.now()};REL=(await get('rel'))||{};D=(await get('draft'))||null;await save();render()})();
+</script></body></html>
