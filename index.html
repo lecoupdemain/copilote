@@ -1,550 +1,263 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Le Coup de Main — Copilote Terrain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16212b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coup de Main">
+<title>Le Coup de Main</title>
 <style>
-:root{--bg:#f4f1ec;--c:#fff;--t:#111;--m:#555;--b:#cfc8bd;--a:#0b4f8a;--w:#b45309;--r:#b91c1c;--g:#166534;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-[data-theme=sun]{--bg:#ffffff;--c:#ffffff;--t:#000000;--m:#222222;--b:#000000;--a:#003366;--w:#8a3b00;--r:#990000;--g:#005500}
-@media(prefers-color-scheme:dark){:root:not([data-theme=sun]):not([data-theme=light]){--bg:#111;--c:#1f1f1f;--t:#fff;--m:#bbb;--b:#555;--a:#7cc0ff;--w:#fbbf24;--r:#fca5a5;--g:#86efac;color-scheme:dark}}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--t);font:18px system-ui,sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
-#app{max-width:980px;margin:auto;padding:12px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.top h1{font-size:21px;margin:0}
-.tbtn{min-height:48px;padding:0 12px;font-size:15px}
-h2{font-size:19px;margin:0 0 8px}
-h3{font-size:17px;margin:10px 0 4px}
-.card{background:var(--c);border:2px solid var(--b);border-radius:14px;padding:12px;margin-bottom:12px}
+:root{--bg:#e8ebed;--c:#fff;--t:#16212b;--m:#56636f;--b:#c3cad0;--ac:#f2b705;--ok:#17653a;--w:#9a4b00;--r:#b3261e;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=sun]){--bg:#10171d;--c:#1a232b;--t:#f1f4f6;--m:#9fb0bd;--b:#34424e;--ok:#6fd49a;--w:#f2a65a;--r:#ff8a80;--on:#10171d;color-scheme:dark}}
+:root[data-theme=sun]{--bg:#fff;--c:#fff;--t:#000;--m:#222;--b:#000;--ok:#005500;--w:#7a3300;--r:#900}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--t);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#app{max-width:860px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--c);border:1.5px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
 button,input,select,textarea{font:inherit;color:var(--t)}
-button{min-height:54px;padding:0 14px;border-radius:12px;border:2px solid var(--a);background:var(--c);font-weight:700;cursor:pointer;text-align:center}
-button.p{background:var(--a);color:#fff}button.d{border-color:var(--r);color:var(--r)}button.w{border-color:var(--w);color:var(--w)}button.g{border-color:var(--g);color:var(--g)}
-button.big{width:100%;margin-bottom:10px;min-height:64px;font-size:19px}
-input,select,textarea{width:100%;min-height:52px;border:2px solid var(--b);border-radius:10px;background:var(--bg);padding:6px 10px}
-textarea{min-height:85px}label{display:block;font-size:14px;color:var(--m);font-weight:700;margin:6px 0 2px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:2px solid var(--b);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav button{flex:1;border:0;border-radius:0;min-height:68px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px}
-nav button span{font-size:22px}nav button.on{color:var(--a);box-shadow:inset 0 4px 0 var(--a)}
-.al{border-left:8px solid var(--w);background:var(--bg);padding:8px 10px;border-radius:8px;margin:6px 0;font-weight:600}
-.al.r{border-color:var(--r)}.ok{color:var(--g);font-weight:700}.m{color:var(--m);font-size:15px}
-.tag{display:inline-block;background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:4px 8px;margin:2px 4px 2px 0;font-size:15px}
-.th{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.th img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:2px solid var(--b)}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;font-weight:700}
-#torchScr{position:fixed;inset:0;background:#fff;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;color:#000}
-.step-box{background:var(--bg);border-radius:10px;padding:10px;margin-top:8px;line-height:1.45}
-.pill-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.pill{min-height:46px;padding:0 14px;border-radius:20px;white-space:nowrap;font-size:15px}
-.pill.on{background:var(--a);color:#fff}
-.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-.kpi{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:10px;text-align:center}
-.kpi b{font-size:20px;display:block;color:var(--a)}
-.kpi.g b{color:var(--g)}
+button{min-height:52px;padding:0 16px;border-radius:8px;border:1.5px solid var(--t);background:var(--c);font-weight:700;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#16212b}
+button.d{border-color:var(--r);color:var(--r)}button.s{min-height:44px;font-size:15px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.big{width:100%;margin-bottom:10px;min-height:60px;text-align:left;font-size:18px}
+input,select,textarea{width:100%;min-height:52px;border:1.5px solid var(--b);border-radius:8px;background:var(--bg);padding:8px 10px}
+textarea{min-height:90px}label{display:block;font-size:14px;color:var(--m);font-weight:600;margin:8px 0 3px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1.5px solid var(--b);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;border-radius:0;min-height:64px;font-size:12px;padding:0 2px;color:var(--m);background:none;box-shadow:inset 0 0 0 var(--ac)}
+nav button.on{color:var(--t);box-shadow:inset 0 5px 0 var(--ac)}
+.al{border-left:6px solid var(--w);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:6px;font-weight:600}
+.al.r{border-color:var(--r)}.ok{color:var(--ok);font-weight:700}.m{color:var(--m);font-size:15px}
+.tag{display:inline-block;border:1px solid var(--b);border-radius:6px;padding:3px 8px;margin:3px 4px 0 0;font-size:14px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.pills button{min-height:44px;border-radius:22px;white-space:nowrap;font-size:15px}.pills button.on{background:var(--t);color:var(--on)}
+details.card summary{font-weight:700;cursor:pointer;min-height:28px}details.card p{margin:10px 0 0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.res div{background:var(--bg);border-radius:8px;padding:10px}.res b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tot{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.th img{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1.5px solid var(--b)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--t);color:var(--on);padding:12px 18px;border-radius:8px;display:none;z-index:9;font-weight:700}
+#torch{position:fixed;inset:0;background:#fff;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;color:#000;gap:20px}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 </style></head><body>
-<div id="torchScr"><p style="font-size:22px;font-weight:700">Éclairage écran maximum</p><button class="big p" style="max-width:280px" data-a="torchOff">Éteindre</button></div>
-<div id="app"></div><div id="toast"></div>
-<nav id="nav"></nav>
+<div id="torch"><b style="font-size:22px">Écran en pleine luminosité</b><button data-a="torchOff">Éteindre</button></div>
+<div id="app"></div><div id="toast" role="status"></div><nav id="nav"></nav>
 <script>
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),today=()=>new Date().toISOString().slice(0,10);
-let DB={cat:[],fiches:[],last:0},db=null,mem=false,tab='home',F={},D=null,REL={},node='root',tt,sun=false,showNewC=false,showCsv=false,qFic='',torchTrack=null,scanPhoto=null,scanQuery='',brandSel='somfy';
-let PRIX={pub:120,rem:40,coef:1.4,mo:65,tps:60,dep:45,tva:10,sap:false};
-const M={};
-
-/* Stockage local IndexedDB */
-async function openDB(){try{db=await new Promise((ok,ko)=>{const r=indexedDB.open('cdm',2);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=ko})}catch(e){mem=true}}
-const st=m=>db.transaction('kv',m).objectStore('kv');
-const get=k=>mem?Promise.resolve(M[k]):new Promise(r=>{const q=st('readonly').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()});
-const set=(k,v)=>mem?(M[k]=v,Promise.resolve()):new Promise(r=>{const q=st('readwrite').put(v,k);q.onsuccess=r;q.onerror=r});
-const del=k=>mem?(delete M[k],Promise.resolve()):new Promise(r=>{const q=st('readwrite').delete(k);q.onsuccess=r;q.onerror=r});
-const keys=()=>mem?Promise.resolve(Object.keys(M)):new Promise(r=>{const q=st('readonly').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
+const br=s=>E(s).replace(/\n/g,'<br>'),eur=n=>(+n||0).toFixed(2).replace('.',',')+' €';
+let DB={cat:[],fiches:[],last:0},REL={},PRIX={pub:120,rem:40,coef:1.4,mo:65,tps:60,dep:45,tva:10},D=null,tab='home',gtab='reg',F={},qFic='',sun=false,torchTrack=null,showCsv=false,tt;
+let idb=null;const MEM={};
+/* Stockage local : IndexedDB, repli mémoire */
+async function openDB(){try{idb=await new Promise((ok,ko)=>{const r=indexedDB.open('cdm',3);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=ko})}catch(e){idb=null}}
+const get=k=>!idb?Promise.resolve(MEM[k]):new Promise(r=>{try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}});
+const set=(k,v)=>!idb?(MEM[k]=v,Promise.resolve()):new Promise(r=>{try{const q=idb.transaction('kv','readwrite').objectStore('kv').put(v,k);q.onsuccess=r;q.onerror=r}catch(e){r()}});
+const del=k=>!idb?(delete MEM[k],Promise.resolve()):new Promise(r=>{try{const q=idb.transaction('kv','readwrite').objectStore('kv').delete(k);q.onsuccess=r;q.onerror=r}catch(e){r()}});
 const save=()=>set('db',DB);
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
+let scanPhoto=null,scanQ='';
+const keys=()=>!idb?Promise.resolve(Object.keys(MEM)):new Promise(r=>{try{const q=idb.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])}catch(e){r([])}});
+function compress(file){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(file)})}
+const thumbs=ids=>`<div class="th">${ids.map(i=>`<img data-ph="${i}" alt="Photo">`).join('')}</div>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
+async function torch(){
+ if(torchTrack){torchTrack.stop();torchTrack=null;return toast('Torche éteinte')}
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),t=s.getVideoTracks()[0];
+  if(t.getCapabilities&&t.getCapabilities().torch){await t.applyConstraints({advanced:[{torch:true}]});torchTrack=t;return toast('Torche allumée')}t.stop()}catch(_){}
+ $('#torch').style.display='flex'}
 
-/* Torche LED ou écran blanc */
-async function toggleTorch(){
- if(torchTrack){torchTrack.stop();torchTrack=null;toast('Torche éteinte');return}
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  const track=stream.getVideoTracks()[0];
-  const caps=track.getCapabilities();
-  if(caps.torch){await track.applyConstraints({advanced:[{torch:true}]});torchTrack=track;toast('Torche LED allumée');return}
-  track.stop();
- }catch(_){}
- $('#torchScr').style.display='flex';
-}
-
-/* Catalogue multi-métiers */
-function seed(){const c=[],d=today(),src='Base camion (Forum Bâtiment / Foussier)';
- const cy=[[30,30],[30,35],[30,40],[30,45],[30,50],[35,35],[35,45],[40,40],[40,50]];
- cy.forEach(([a,b])=>c.push({id:'cy'+a+b+'d',met:'serr',type:'Cylindre',label:`Cylindre européen ${a}/${b} débrayable (urgence)`,ext:a,int:b,deb:true,src,d}));
- cy.slice(0,4).forEach(([a,b])=>c.push({id:'cy'+a+b+'a2p',met:'serr',type:'Cylindre',label:`Cylindre haute sécurité A2P* ${a}/${b} débrayable`,ext:a,int:b,deb:true,a2p:'*',src,d}));
- [40,50].forEach(ax=>[70,85].forEach(en=>c.push({id:'la'+ax+en,met:'serr',type:'Serrure à larder',label:`Serrure à larder cylindre axe ${ax} / entraxe ${en} (réversible)`,axe:ax,ent:en,carre:7,pts:1,src,d})));
- [3,5].forEach(p=>c.push({id:'mp'+p,met:'serr',type:'Multipoints',label:`Serrure multipoints ${p} points à larder, axe 50 / entraxe 70`,axe:50,ent:70,carre:7,pts:p,a2p:'*',src,d}));
+/* Catalogue de départ */
+function seed(){const c=[],d=today(),src='Base camion';
+ [[30,30],[30,35],[30,40],[30,45],[30,50],[35,35],[35,45],[40,40],[40,50]].forEach(([a,b],i)=>{
+  c.push({id:'cy'+a+b,met:'serr',type:'Cylindre',label:`Cylindre européen ${a}/${b} débrayable`,ext:a,int:b,deb:1,src,d});
+  if(i<4)c.push({id:'cyh'+a+b,met:'serr',type:'Cylindre',label:`Cylindre haute sécurité A2P* ${a}/${b} débrayable`,ext:a,int:b,deb:1,a2p:'*',src,d})});
+ [40,50].forEach(ax=>[70,85].forEach(en=>c.push({id:'la'+ax+en,met:'serr',type:'Serrure à larder',label:`Serrure à larder axe ${ax} / entraxe ${en}`,axe:ax,ent:en,src,d})));
+ [3,5].forEach(p=>c.push({id:'mp'+p,met:'serr',type:'Multipoints',label:`Serrure multipoints ${p} points, axe 50 / entraxe 70`,axe:50,ent:70,pts:p,src,d}));
  c.push(
-  {id:'vr1',met:'serr',type:'Verrou / applique',label:'Verrou de sûreté à bouton (cylindre 40 ou 45 mm)',src,d},
-  {id:'gb1',met:'serr',type:'Garniture',label:'Ensemble poignée blindée anti-arrachement entraxe 195',ent:195,carre:7,src,d},
-  {id:'vo1',met:'vol',type:'Moteur volet',label:'Moteur tubulaire filaire 10 Nm (fenêtre standard) + bagues ZF54/Octo60',couple:10,tube:'ZF54/Octo60',src,d},
-  {id:'vo2',met:'vol',type:'Moteur volet',label:'Moteur tubulaire filaire 20 Nm (porte-fenêtre / baie) + bagues Octo60',couple:20,tube:'Octo60',src,d},
-  {id:'vo3',met:'vol',type:'Moteur volet',label:'Moteur radio RTS / io 15 Nm (commande sans fil)',couple:15,tube:'Octo60',src,d},
-  {id:'vo4',met:'vol',type:'Accessoire volet',label:'Jeu d’attaches tablier rigides anti-relevage (2 ou 3 maillons)',src,d},
-  {id:'vo5',met:'vol',type:'Accessoire volet',label:'Treuil de volet roulant entrée carré 6 ou 7 mm / sortie 6 pans',src,d},
-  {id:'vo6',met:'vol',type:'Télécommande / Récepteur',label:'Récepteur radio universel pour moteur filaire (compatibilité Came / Somfy)',src,d},
-  {id:'ba1',met:'baie',type:'Chariot / Galet',label:'Chariot à galets réglable pour baie coulissante alu (simple ou double galet)',src,d},
-  {id:'ba2',met:'baie',type:'Crémone baie',label:'Crémone de baie coulissante 1 ou 2 points (axe 7,5 ou 15 mm)',axe:15,src,d},
-  {id:'ba3',met:'baie',type:'Poignée baie',label:'Poignée de tirage / cuvette encastrée pour coulissant alu',src,d},
-  {id:'ba4',met:'baie',type:'Ferrure OB',label:'Compas / renvoi d’angle fenêtre oscillo-battante (Ferco / Roto / Maco)',src,d}
- );
+ {id:'vr1',met:'serr',type:'Verrou',label:'Verrou de sûreté à bouton (cylindre 40 ou 45)',src,d},
+ {id:'gb1',met:'serr',type:'Garniture',label:'Poignée blindée anti-arrachement, entraxe 195',ent:195,src,d},
+ {id:'vo1',met:'vol',type:'Moteur volet',label:'Moteur filaire 10 Nm (fenêtre) + bagues',couple:10,src,d},
+ {id:'vo2',met:'vol',type:'Moteur volet',label:'Moteur filaire 20 Nm (porte-fenêtre, baie) + bagues',couple:20,src,d},
+ {id:'vo3',met:'vol',type:'Moteur volet',label:'Moteur radio RTS / io 15 Nm',couple:15,src,d},
+ {id:'vo4',met:'vol',type:'Accessoire',label:'Attaches tablier rigides anti-relevage',src,d},
+ {id:'vo5',met:'vol',type:'Accessoire',label:'Treuil de volet, entrée carré 6 ou 7, sortie 6 pans',src,d},
+ {id:'ba1',met:'baie',type:'Chariot',label:'Chariot à galets réglable pour baie alu (vendu par paire)',src,d},
+ {id:'ba2',met:'baie',type:'Crémone',label:'Crémone de baie coulissante 1 ou 2 points',src,d},
+ {id:'ba3',met:'baie',type:'Poignée',label:'Poignée cuvette encastrée pour coulissant alu',src,d},
+ {id:'ba4',met:'baie',type:'Ferrure',label:'Compas / renvoi d’angle oscillo-battant',src,d});
  return c}
+const MET={serr:'Serrurerie',vol:'Volets',baie:'Baies'};
+const cot=c=>[c.ext!=null?`${c.ext}/${c.int} mm`:'',c.axe?`axe ${c.axe}`:'',c.ent?`entraxe ${c.ent}`:'',c.couple?`${c.couple} Nm`:'',c.pts?`${c.pts} pts`:'',c.a2p?`A2P${c.a2p}`:'',c.deb?'débrayable':''].filter(Boolean);
+function filt(){const q=(F.q||'').toLowerCase();return DB.cat.filter(c=>(!F.met||c.met===F.met)&&(!q||JSON.stringify(c).toLowerCase().includes(q)))}
+const cards=(l,add)=>l.length?l.slice(0,100).map(c=>`<div class="card"><b>${E(c.label)}</b><div><span class="tag">${MET[c.met]||'Pièce'}</span>${cot(c).map(x=>`<span class="tag">${E(x)}</span>`).join('')}</div>${c.refF?`<div class="m">Réf. ${E(c.refF)}</div>`:''}${add?`<button class="p s" style="margin-top:10px" data-a="add" data-id="${E(c.id)}">Ajouter à la fiche</button>`:''}</div>`).join('')+(l.length>100?`<p class="m">100 premiers résultats sur ${l.length}. Affine la recherche.</p>`:''):'<div class="card m">Aucune pièce. Ajoute-la à la main ou importe ton CSV.</div>';
 
-/* Import CSV Fournisseur intelligent */
-function parseCSVLine(line,sep){
- const res=[];let cur='',inQ=false;
- for(let i=0;i<line.length;i++){
-  const ch=line[i];
-  if(ch==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++}else inQ=!inQ}
-  else if(ch===sep&&!inQ){res.push(cur.trim());cur=''}
-  else cur+=ch;
- }
- res.push(cur.trim());return res;
-}
-function detectMetier(txt){
- const s=txt.toLowerCase();
- if(/volet|moteur|somfy|came|bubendorff|simu|treuil|tablier|telecommande|télécommande/.test(s))return'vol';
- if(/baie|coulissant|chariot|galet|cremone|crémone|oscillo|compas|ferco|roto|maco/.test(s))return'baie';
- return'serr';
-}
-function extractSpecs(label){
- const s=label.toLowerCase(),out={};
- const cyl=s.match(/(\d{2})\s*[\/xX-]\s*(\d{2})/);
- if(cyl){out.ext=+cyl[1];out.int=+cyl[2];out.type='Cylindre'}
- const axe=s.match(/axe\s*:?\s*(\d{2})/);if(axe)out.axe=+axe[1];
- const ent=s.match(/entraxe\s*:?\s*(\d{2,3})/);if(ent)out.ent=+ent[1];
- const nm=s.match(/(\d{1,2})\s*nm/);if(nm){out.couple=+nm[1];out.type='Moteur volet'}
- if(/debrayable|débrayable|urgence/.test(s))out.deb=true;
- if(/a2p\s*\*\*\*/.test(s))out.a2p='***';else if(/a2p\s*\*\*/.test(s))out.a2p='**';else if(/a2p/.test(s))out.a2p='*';
- return out;
-}
-function importFoussierCSV(text,defaultMet){
- const lines=text.split(/\r?\n/).filter(l=>l.trim());
- if(lines.length<2)return 0;
- const sep=lines[0].includes(';')?';':',';
- const headers=parseCSVLine(lines[0],sep).map(h=>h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
- const idxRef=headers.findIndex(h=>/ref|code|article|sku/.test(h));
- const idxLbl=headers.findIndex(h=>/libelle|designation|nom|label|description|titre/.test(h));
- const idxMrq=headers.findIndex(h=>/marque|fabricant|brand/.test(h));
- const idxFam=headers.findIndex(h=>/famille|categorie|type/.test(h));
- let added=0,updated=0;
- const d=today();
- for(let i=1;i<lines.length;i++){
-  const cols=parseCSVLine(lines[i],sep);
-  if(cols.length<2)continue;
-  const refF=idxRef>=0?cols[idxRef]:cols[0];
-  let label=idxLbl>=0?cols[idxLbl]:(cols[1]||cols[0]);
-  const marque=idxMrq>=0?cols[idxMrq]:'';
-  const fam=idxFam>=0?cols[idxFam]:'';
-  if(!label||label.length<2)continue;
-  if(marque&&!label.toLowerCase().includes(marque.toLowerCase()))label=`${marque} — ${label}`;
-  const fullTxt=`${label} ${fam}`;
-  const met=defaultMet==='auto'?detectMetier(fullTxt):defaultMet;
-  const specs=extractSpecs(fullTxt);
-  const existing=refF?DB.cat.find(x=>x.refF===refF):null;
-  if(existing){
-   existing.label=label;existing.met=met;existing.src='Import CSV Pro';existing.d=d;Object.assign(existing,specs);updated++;
-  }else{
-   DB.cat.unshift({id:uid(),met,type:specs.type||(fam||'Catalogue Pro'),label,refF,src:'Import CSV Pro',d,...specs});
-   added++;
-  }
- }
- return{added,updated};
-}
+/* Import CSV fournisseur */
+function parseLine(l,sep){const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const h=l[i];if(h==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(h===sep&&!q){r.push(c.trim());c=''}else c+=h}r.push(c.trim());return r}
+function metOf(s){s=s.toLowerCase();return /volet|moteur|somfy|came|bubendorff|simu|treuil|tablier/.test(s)?'vol':/baie|coulissant|chariot|galet|cr[eé]mone|oscillo|compas|ferco|roto|maco/.test(s)?'baie':'serr'}
+function importCSV(txt,mode){
+ const L=txt.split(/\r?\n/).filter(x=>x.trim());if(L.length<2)return null;
+ const sep=L[0].includes(';')?';':',',H=parseLine(L[0],sep).map(h=>h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+ const ix=re=>H.findIndex(h=>re.test(h)),iR=ix(/ref|code|article|sku/),iL=ix(/libelle|designation|nom|label|description|titre/),iM=ix(/marque|fabricant|brand/);
+ let add=0,upd=0;
+ for(let i=1;i<L.length;i++){const c=parseLine(L[i],sep);if(c.length<2)continue;
+  const ref=iR>=0?c[iR]:c[0];let label=iL>=0?c[iL]:c[1];if(!label||label.length<2)continue;
+  const mq=iM>=0?c[iM]:'';if(mq&&!label.toLowerCase().includes(mq.toLowerCase()))label=mq+' '+label;
+  const s=label.toLowerCase(),sp={},cy=s.match(/(\d{2})\s*[\/x-]\s*(\d{2})/),nm=s.match(/(\d{1,2})\s*nm/),ax=s.match(/axe\s*:?\s*(\d{2})/),en=s.match(/entraxe\s*:?\s*(\d{2,3})/);
+  if(cy){sp.ext=+cy[1];sp.int=+cy[2];sp.type='Cylindre'}if(nm){sp.couple=+nm[1];sp.type='Moteur volet'}if(ax)sp.axe=+ax[1];if(en)sp.ent=+en[1];
+  if(/d[eé]brayable|urgence/.test(s))sp.deb=1;const a=s.match(/a2p\s*(\*{1,3})/);if(a)sp.a2p=a[1];
+  const met=mode==='auto'?metOf(label):mode,ex=ref&&DB.cat.find(x=>x.refF===ref);
+  if(ex){Object.assign(ex,{label,met,src:'Import CSV',d:today()},sp);upd++}else{DB.cat.unshift({id:uid(),met,type:sp.type||'Catalogue',label,refF:ref,src:'Import CSV',d:today(),...sp});add++}}
+ return{add,upd}}
 
-const MET_LBL={serr:'🔐 Serrurerie',vol:'🪟 Volets & Moteurs',baie:'🚪 Baies & Ouvrants'};
-const cot=c=>[c.ext!=null?`${c.ext}/${c.int} mm`:'',c.axe?`axe ${c.axe}`:'',c.ent?`entraxe ${c.ent}`:'',c.couple?`${c.couple} Nm`:'',c.tube?`tube ${c.tube}`:'',c.pts?`${c.pts} pt`:'',c.a2p?`A2P${c.a2p}`:'',c.deb?'débrayable':''].filter(Boolean);
-function filt(){const q=(F.q||'').toLowerCase();return DB.cat.filter(c=>(!F.met||c.met===F.met)&&(!q||JSON.stringify(c).toLowerCase().includes(q))&&(!F.type||c.type===F.type)&&(!F.axe||c.axe==F.axe)&&(!F.ent||c.ent==F.ent)&&(!F.ext||c.ext==F.ext)&&(!F.int||c.int==F.int)&&(!F.deb!=='1'||c.deb))}
-const cards=(l,add)=>l.length?l.slice(0,120).map(c=>`<div class="card"><b>${E(c.label)}</b><div><span class="tag">${MET_LBL[c.met]||'Pièce'}</span>${cot(c).map(x=>`<span class="tag">${E(x)}</span>`).join('')}</div><div class="m">${E(c.type)}${c.refF?' · Réf. : <b>'+E(c.refF)+'</b>':''} · ${E(c.src)}</div>${add?`<button class="p" style="margin-top:8px" data-a="add" data-id="${E(c.id)}">+ Ajouter à ma fiche</button>`:''}</div>`).join('')+(l.length>120?`<div class="m" style="text-align:center;padding:8px">Affichage limité aux 120 premiers résultats sur ${l.length}. Affine ta recherche ci-dessus.</div>`:''):'<div class="card m">Aucune pièce trouvée. Utilise « Pièce manuelle » ou importe ton CSV.</div>';
-
-/* Calculateur chiffrage & marge (-40% Forum du Bâtiment / Héraclès) */
-const eur=n=>Number(n||0).toFixed(2).replace('.',',')+' €';
+/* Chiffrage */
 function calcPrix(){
- const pub=+PRIX.pub||0, rem=Math.min(99,Math.max(0,+PRIX.rem||0)), coef=Math.max(1,+PRIX.coef||1);
- const mo=+PRIX.mo||0, tps=+PRIX.tps||0, dep=+PRIX.dep||0, tva=+PRIX.tva||10;
- const achatHT=pub*(1-rem/100);
- const ventePieceHT=achatHT*coef;
- const margePieceHT=ventePieceHT-achatHT;
- const moHT=mo*(tps/60);
- const totalHT=ventePieceHT+moHT+dep;
- const totalTTC=totalHT*(1+tva/100);
- const margeTotaleHT=margePieceHT+moHT+dep;
- const sapHtml=PRIX.sap?`<div class="al" style="border-color:var(--g)">🏠 <b>Mode Accès SAP (Crédit d'impôt 50% client) :</b><br>Applicable uniquement sur le petit bricolage / entretien (hors fourniture de pièces et hors serrurerie de sécurité). Coût réel client après crédit d'impôt : <b>${eur(totalTTC/2)}</b>.</div>`:'';
- return`<div class="card" style="border-color:var(--a)">
- <h2>📊 Résultat chiffrage & marge</h2>
- <div class="kpi-grid">
-  <div class="kpi"><span>Ton achat net HT (-${rem}%)</span><b>${eur(achatHT)}</b></div>
-  <div class="kpi"><span>Revente pièce HT (×${coef})</span><b>${eur(ventePieceHT)}</b></div>
-  <div class="kpi g"><span>Marge nette pièce HT</span><b>+${eur(margePieceHT)}</b></div>
-  <div class="kpi g"><span>Marge totale chantier HT</span><b>+${eur(margeTotaleHT)}</b></div>
- </div>
- <div class="step-box" style="margin-top:10px">
-  <div>• Fourniture HT : <b>${eur(ventePieceHT)}</b> <span class="m">(Tarif public catalogue : ${eur(pub)})</span></div>
-  <div>• Main-d'œuvre HT (${tps} min à ${eur(mo)}/h) : <b>${eur(moHT)}</b></div>
-  <div>• Déplacement HT : <b>${eur(dep)}</b></div>
-  <hr style="border:0;border-top:1px solid var(--b);margin:8px 0">
-  <div style="font-size:19px">Total Devis HT : <b>${eur(totalHT)}</b></div>
-  <div style="font-size:21px;color:var(--a)">Total Client TTC (TVA ${tva}%) : <b>${eur(totalTTC)}</b></div>
- </div>
- ${sapHtml}
- ${D?'<button class="big p" style="margin-top:10px" data-a="copyPrix">📋 Copier ce chiffrage dans ma fiche</button>':''}
- </div>`;
-}
+ const rem=Math.min(99,Math.max(0,+PRIX.rem||0)),coef=Math.max(1,+PRIX.coef||1),pub=+PRIX.pub||0,tva=+PRIX.tva||10;
+ const achat=pub*(1-rem/100),vente=achat*coef,moHT=(+PRIX.mo||0)*((+PRIX.tps||0)/60),dep=+PRIX.dep||0;
+ const ht=vente+moHT+dep,ttc=ht*(1+tva/100),marge=vente-achat+moHT+dep;
+ return{achat,vente,moHT,dep,ht,ttc,marge,tva}}
+function prixView(){const p=calcPrix();return`<div class="card"><h2>Résultat</h2>
+<div class="tot">${eur(p.ttc)} <span class="m">TTC</span></div><div class="m">${eur(p.ht)} HT · TVA ${p.tva} %</div>
+<div class="res"><div>Achat net HT<b>${eur(p.achat)}</b></div><div>Pièce revendue HT<b>${eur(p.vente)}</b></div><div>Main-d’œuvre HT<b>${eur(p.moHT)}</b></div><div>Marge brute HT<b style="color:var(--ok)">${eur(p.marge)}</b></div></div>
+<div class="m">Marge brute avant charges, carburant et assurances. La TVA à 10 % suppose un logement de plus de 2 ans : à confirmer pour chaque chantier.</div>
+${D?'<button class="p big" style="margin-top:10px" data-a="copyPrix">Reporter sur la fiche</button>':''}</div>`}
 
-/* Calculateur couple moteur volet & mesure cylindre */
-function calcCouple(){
- const L=+REL.vL,H=+REL.vH,mat=REL.vMat||'alu';
- if(!L||!H)return'';
- const surf=(L/100)*(H/100);
- const poidsM2=mat==='pvc'?4.5:(mat==='alu'?5.5:11);
- const poidsTotal=Math.round(surf*poidsM2*1.3);
- const nm=Math.ceil((poidsTotal*0.35)/5)*5;
- const reco=Math.max(10,nm);
- return`<div class="card" style="border-color:var(--a)"><b>Estimation moteur volet : ${reco} Nm minimum</b><div class="m">Surface : ${surf.toFixed(2)} m² (${mat.toUpperCase()}) · Poids tablier estimé avec marge frottement : ~${poidsTotal} kg.<br>💡 Prends toujours la taille au-dessus en cas de coulisses anciennes ou tablier lourd.</div></div>`;
-}
-
-function pick(v){if(!v)return null;const up=Math.ceil(v/5)*5,dn=Math.floor(v/5)*5;return up-v<=3?{s:up,n:up===v?'pile à la cote':`dépasse de ${up-v} mm (≤ 3 mm, OK)`}:{s:dn,n:`en retrait de ${v-dn} mm`}}
-function mesRes(){
- const a=pick(+REL.A),b=pick(+REL.B);
- if(!a&&!b)return'<div class="m">Saisis A et B pour obtenir la taille de cylindre conseillée.</div>';
+/* Mesures */
+function couple(){const L=+REL.vL,H=+REL.vH;if(!L||!H)return'<div class="m">Saisis largeur et hauteur pour estimer le couple.</div>';
+ const kgm2={pvc:4.5,alu:5.5,bois:11}[REL.vMat||'alu'],kg=Math.round(L/100*H/100*kgm2*1.3),nm=Math.max(10,Math.ceil(kg*.35/5)*5);
+ return`<div class="card"><b>Moteur conseillé : ${nm} Nm minimum</b><div class="m">Tablier estimé à ${kg} kg, marge de frottement incluse. Estimation : contrôle la plaque du moteur d’origine et prends le calibre au-dessus si les coulisses sont anciennes.</div></div>`}
+const pick=v=>{if(!v)return null;const u=Math.ceil(v/5)*5,d=Math.floor(v/5)*5;return u-v<=3?{s:u,n:u===v?'pile à la cote':`dépasse de ${u-v} mm`}:{s:d,n:`en retrait de ${v-d} mm`}};
+function cyl(){const a=pick(+REL.A),b=pick(+REL.B);if(!a&&!b)return'<div class="m">Saisis A (extérieur) et B (intérieur).</div>';
  const r=a&&b?DB.cat.filter(c=>c.ext===a.s&&c.int===b.s):[];
- const stNote=REL.st?`<br>Cote sous tête : <b>${E(REL.st)} mm</b>`:'';
- return`<div class="card"><b>Cylindre conseillé : ${a?a.s:'?'}/${b?b.s:'?'} mm</b><div class="m">Ext. (A) : ${a?a.n:'—'} · Int. (B) : ${b?b.n:'—'}${stNote}</div>
- ${D?'<button class="p" style="margin-top:8px" data-a="copyRel">📋 Reporter ces cotes sur ma fiche</button>':''}
- </div>${cards(r,!!D)}`}
+ return`<div class="card"><b>Cylindre conseillé : ${a?a.s:'?'}/${b?b.s:'?'} mm</b><div class="m">Ext. : ${a?a.n:'—'} · Int. : ${b?b.n:'—'}. Côté extérieur, le cylindre ne doit pas dépasser de plus de 3 mm.</div>${D?'<button class="p s" style="margin-top:10px" data-a="copyRel">Reporter sur la fiche</button>':''}</div>${cards(r,!!D)}`}
 
-/* Guides Réinitialisation & Fins de course */
-const BRANDS={
- somfy_rts:{name:'Somfy RTS (Télécommande Telis / Situo)',
-  reset:'1. Couper le courant du volet pendant 2 secondes.\n2. Rétablir le courant pendant 8 secondes.\n3. Recouper le courant pendant 2 secondes.\n4. Rétablir le courant : le volet fait un va-et-vient (ou bouge 5 sec).\n5. Appuyer sur le bouton PROG au dos de la télécommande pendant 7 secondes jusqu’à ce que le volet fasse 2 va-et-vient. Le moteur est remis à zéro (configuration usine).',
-  fdc:'1. Appuyer simultanément sur MONTEE et DESCENTE jusqu’au va-et-vient du volet.\n2. Amener le volet en position HAUTE souhaitée, appuyer sur MY + DESCENTE jusqu’à ce que le volet descende.\n3. Stopper en position BASSE souhaitée, appuyer sur MY + MONTEE jusqu’à ce que le volet remonte.\n4. Appuyer sur MY pendant 2 sec pour valider, puis 1 sec sur PROG au dos.'},
- somfy_io:{name:'Somfy io-homecontrol (Situo io / Nina)',
-  reset:'Double coupure secteur (2 sec OFF -> 8 sec ON -> 2 sec OFF -> ON). Le volet fait un mouvement. Maintenir le bouton PROG d’une télécommande io (ou d’une clé de réinitialisation) pendant 7 secondes jusqu’au double va-et-vient. Note : sur certains moteurs io récents, la coupure secteur seule ne suffit pas sans point de commande appairé.',
-  fdc:'1. Appuyer simultanément sur MONTEE + DESCENTE jusqu’au mouvement.\n2. Régler la butée haute, valider par MY + DESCENTE.\n3. Régler la butée basse, valider par MY + MONTEE.\n4. Maintenir MY (2 sec) puis appui bref sur PROG au dos.'},
- came:{name:'Came (Moteurs Mondrian / Art / Récepteurs radio)',
-  reset:'Sur moteurs radio Came Mondrian : maintenir le bouton PROG de la télécommande (ou le bouton sur la tête moteur selon modèle) pendant 10 secondes jusqu’à confirmation sonore/mouvement.\nSur récepteur externe Came (ex: RE432 / carte portail-volet) : maintenir la touche CH1/PROG sur la carte électronique jusqu’à ce que la LED clignote rapidement puis reste fixe (effacement mémoire).',
-  fdc:'• Moteur mécanique (tige blanche/jaune sur la tête) : tourner la vis sans fin correspondant au sens de rotation (+ pour augmenter la course, - pour réduire) tout en maintenant l’ordre de montée ou descente.\n• Moteur électronique / radio : utiliser le câble de réglage ou la séquence PROG + Montée/Descente selon notice de la tête.'},
- bubendorff:{name:'Bubendorff (Radio / ID2 / Hybride)',
-  reset:'⚠️ Attention : les télécommandes Bubendorff sont appairées en usine au numéro de série (S/N) du moteur. On ne peut pas "effacer" la télécommande d’origine comme un Somfy.\nPour réinitialiser les fins de course : couper le courant 7 secondes, remettre le courant, puis dans les 5 secondes faire 3 appuis brefs sur DESCENTE puis maintenir DESCENTE jusqu’en bas.',
-  fdc:'Les moteurs Bubendorff sont presque tous à butées automatiques (détection de couple) : faire descendre le volet à fond jusqu’à l’arrêt, puis remonter à fond jusqu’en butée haute pour qu’il recalibre sa course.'},
- simu:{name:'Simu (Hz / T5 / Filaires)',
-  reset:'Même groupe que Somfy : double coupure secteur (2s OFF / 8s ON / 2s OFF / ON), puis appui 7 sec sur le bouton PROG au dos de l’émetteur Simu Hz jusqu’au double mouvement.',
-  fdc:'• Filaire à boutons poussoirs sur la tête moteur : enfoncer les deux boutons blancs sur la tête moteur, faire monter le volet à la position haute, relâcher le bouton correspondant. Idem pour la descente.\n• Radio Hz : même procédure que Somfy RTS (Montée+Descente puis My+Descente / My+Montée).'}
-};
+/* Guides */
+const G={
+reg:[['Fenêtre qui frotte ou pique du nez','Ouvrir en grand, retirer le cache de la paumelle basse : vis verticale (Allen 4 mm).\nUn quart de tour à la fois, sens horaire, pour relever le vantail de 2 à 3 mm.\nSinon, vis horizontale du compas haut.\nTester la fermeture après chaque quart de tour.'],
+['Poignée dure','Repérer au crayon la position des galets face aux gâches.\nGalet qui tape la gâche : décaler le vantail avec la vis latérale de la paumelle basse.\nGalet qui serre : tourner le galet excentrique, repère vers l’extérieur.'],
+['Courant d’air','Tourner les galets excentriques, repère vers l’intérieur, pour mieux écraser le joint. Ne pas forcer sur la crémone. Contrôler l’état des joints.'],
+['Oscillo-battante décrochée en biais','Plaquer le coin haut côté poignée contre le cadre.\nAppuyer sur le levier anti-fausse-manœuvre de la tranche.\nPoignée à l’horizontale, puis refermer.'],
+['Baie coulissante dure ou en trapèze','Retirer les caches bas du vantail : vis du chariot (Allen 4 ou 5 mm), sens horaire = le vantail monte.\nRégler côté poignée jusqu’à ce que le vantail soit parallèle au montant.\nBruit de gravier ou vis en butée : changer les DEUX chariots.'],
+['Baie qui verrouille mal','Vantail d’aplomb d’abord. Puis desserrer la gâche (trous oblongs), l’aligner sur le crochet, resserrer.\nAir au centre : contrôler les joints brosse.'],
+['Kit de poche','Clés Allen (4 mm surtout), Torx T15 et T20, PZ2, spray PTFE sec, crayon, réglet.\nJamais de graisse épaisse ni de dégrippant ordinaire dans une crémone ou un rail.']],
+dia:[['Volet muet, aucun son','Contrôler disjoncteur et pile de la télécommande.\nCouper le courant avant d’ouvrir le coffre, puis mesurer le 230 V au moteur.\n230 V présent et moteur muet : moteur HS, ou sécurité thermique (attendre 15 min).'],
+['Volet qui bourdonne sans tourner','Lame ou tablier bloqué dans les coulisses ? Sinon condensateur HS (filaire) ou moteur en fin de vie.'],
+['Claquement à la montée ou à la descente','Attache tablier cassée, verrou anti-relevage grippé, embout d’axe sorti ou roulement HS.'],
+['Grognement, volet qui redescend seul','Frein ou réducteur usé : remplacer le moteur.'],
+['Frottement continu','Tablier décalé contre la coulisse ou la joue du coffre : recentrer les lames et vérifier les embouts.'],
+['Moteur fatigué','Monte par à-coups, s’arrête puis repart plus tard, ne soulève plus sans aide : à changer. Couple à calculer dans Mesures.'],
+['Porte claquée','Vérifier le droit d’accès d’abord.\nOuverture fine (radio, mica) si demi-tour seul, sinon by-pass avant de percer.\nContrôler la gâche avant de partir.'],
+['Clé cassée','Extracteur fin ou lame de scie après lubrifiant sec. Cylindre bloqué : mesurer A et B, poser un débrayable.'],
+['Effraction','Photos avant de toucher à quoi que ce soit.\nSécuriser, noter « suite à effraction » sur la fiche, laisser les pièces cassées au client pour l’expert.']],
+tel:[['Somfy RTS','Remise à zéro :\n1. Couper le courant 2 s, rétablir 8 s, couper 2 s, rétablir : le volet bouge.\n2. Appui 7 s sur PROG au dos de la télécommande jusqu’au double va-et-vient.\n\nFins de course :\n1. MONTÉE + DESCENTE ensemble jusqu’au va-et-vient.\n2. Position haute, MY + DESCENTE jusqu’à ce que le volet descende.\n3. Position basse, MY + MONTÉE jusqu’à ce qu’il remonte.\n4. MY 2 s pour valider, puis PROG bref au dos.'],
+['Somfy io','Double coupure secteur (2 s / 8 s / 2 s), puis appui 7 s sur PROG d’un point de commande io. Sur certains moteurs récents, la coupure seule ne suffit pas sans point de commande appairé.\nFins de course : même séquence que RTS (MY + DESCENTE, MY + MONTÉE).'],
+['Came','Mondrian radio : maintenir PROG environ 10 s jusqu’à la confirmation par mouvement.\nRécepteur externe : maintenir CH1/PROG jusqu’au clignotement rapide de la LED puis fixe (mémoire effacée).\nFins de course mécaniques : vis de réglage de la tête, + allonge la course, − la réduit.'],
+['Bubendorff','Les télécommandes sont appairées en usine au numéro de série du moteur : pas d’effacement façon Somfy.\nButées automatiques : descendre à fond jusqu’à l’arrêt, puis remonter à fond pour recalibrer.'],
+['Simu','Reset : double coupure secteur, puis appui 7 s sur PROG de l’émetteur Hz.\nFilaire à boutons sur la tête : appuyer sur les deux boutons, amener le volet en haut, relâcher le bouton correspondant ; idem en bas.\nRadio Hz : même procédure que Somfy RTS.']],
+met:[['Droit d’accès','Porte claquée : pièce d’identité et justificatif de domicile, ou attestation écrite et photo de la pièce, avant ouverture.\nDoute sur un conflit (séparation, expulsion) : refuser sans police ni huissier.'],
+['Assurance du client','Écrire sur la facture « remplacement à l’identique suite à effraction » et le niveau A2P posé. Laisser l’ancien cylindre au client.'],
+['Tarif et impayés','Annoncer déplacement et ouverture avant d’intervenir, et faire signer le devis sur place.\nCoefficient 1,4 à 1,6 sur l’achat net pour couvrir charges, stock et garanties.'],
+['Pièges','Cylindre qui dépasse de plus de 3 mm côté extérieur : arrachable.\nNe jamais percer avant d’avoir tenté l’ouverture fine.\nVolet : vérifier attaches et coulisses avant de brancher un moteur neuf.\nBaie : toujours changer les deux chariots.']]};
+const GT=[['reg','Réglages'],['dia','Diagnostic'],['tel','Télécommandes'],['met','Métier']];
 
-/* Arbres de diagnostic + Mentor Pro + Didacticiels Réglages Terrain */
-const N={
- root:{q:'Quel domaine ou didacticiel terrain ?',o:[
-  ['🔧 Didacticiel Réglages (Fenêtre & Baie vitrée)','reg_root'],
-  ['🔐 Serrurerie (porte, cylindre, serrure)','s_root'],
-  ['🪟 Volet roulant / Moteur / Bruit','v_root'],
-  ['🚪 Baie vitrée / Fenêtre (pannes & pièces)','b_root'],
-  ['🧠 Mentor Pro (Assurance, Prix, Pièges)','m_root']
- ]},
- reg_root:{q:'Quel réglage veux-tu faire étape par étape ?',o:[
-  ['🪟 Fenêtre : frotte en bas / pique du nez','reg_fen_bas'],
-  ['🪟 Fenêtre : poignée dure ou courant d’air','reg_fen_press'],
-  ['🪟 Fenêtre OB : décrochée en biais (fausse manœuvre)','reg_fen_ob'],
-  ['🚪 Baie coulissante : frotte / dure / effet trapèze','reg_baie_haut'],
-  ['🚪 Baie coulissante : verrouille mal / air au milieu','reg_baie_gache'],
-  ['🧰 Kit de survie dans la poche avant d’intervenir','reg_kit']
- ]},
- reg_fen_bas:{r:'LE GESTE PRO — FENÊTRE QUI PIQUE DU NEZ :\n\n1. Ouvre la fenêtre en grand pour accéder à la paumelle du bas (le gond inférieur).\n2. Enlève le petit cache en plastique sur le dessus : tu vois une vis verticale (clé Allen de 4 mm en général).\n3. Visse dans le sens des aiguilles d’une montre (1/4 de tour à la fois) pour soulever tout le vantail de 2 à 3 mm.\n4. Si ça ne suffit pas, va sur le compas en haut (fenêtre ouverte ou en soufflet) : tourne la vis horizontale pour tirer le haut du vantail vers la paumelle, ce qui relève mécaniquement le coin bas côté poignée.\n\n💡 Règle d’or : un quart de tour à la fois, et on teste la fermeture.'},
- reg_fen_press:{r:'LE GESTE PRO — POIGNÉE DURE OU COURANT D’AIR :\n\n• Si la poignée force au verrouillage :\n1. Fais un trait au crayon sur le dormant en face d’un galet (petit champignon sur la tranche) et ferme. S’il tape le métal de la gâche, décale le vantail latéralement via la vis horizontale de la paumelle du bas.\n2. Si le galet rentre bien mais serre trop : tourne le galet lui-même (clé Allen ou pince plate). Ils sont excentriques avec un petit repère : tourne le repère vers l’EXTÉRIEUR pour donner du mou.\n\n• Si l’air passe (joint pas assez écrasé) :\nTourne tous les galets excentriques sur la tranche pour ramener le petit repère vers l’INTÉRIEUR de la pièce. Ne serre pas trop fort pour ne pas fatiguer la crémone.'},
- reg_fen_ob:{r:'LE GESTE PRO — FENÊTRE OSCILLO-BATTANTE DÉCROCHÉE EN BIAIS :\n\nPas de panique, rien n’est cassé, c’est une fausse manœuvre classique :\n1. Plaque fermement le coin haut côté poignée contre le cadre avec une main.\n2. Avec l’autre main, appuie sur le petit levier ou bouton anti-fausse manœuvre situé sur la tranche (juste sous la poignée).\n3. Tout en maintenant appuyé, remets la poignée à l’horizontale, puis relâche et referme normalement.'},
- reg_baie_haut:{r:'LE GESTE PRO — RÉGLAGE HAUTEUR & APLOMB D’UNE BAIE VITRÉE :\n\n1. Regarde tout en bas de la tranche du vantail (côté poignée et côté opposé) : enlève le cache en plastique juste au-dessus du rail.\n2. Glisse une clé Allen (4 ou 5 mm) ou un tournevis cruciforme dans le trou : tu es directement sur la vis du chariot à galets.\n3. Visse dans le sens horaire pour soulever le vantail.\n\n• Effet "trapèze" (jour en haut ou en bas quand tu fermes) :\nFerme la baie à 2 mm du montant fixe et regarde si l’espace est régulier de haut en bas. Si le jour est en haut, remonte uniquement le chariot côté poignée jusqu’à ce que le vantail soit parfaitement parallèle au montant.\n\n⚠️ Test du pro : si tu visses à fond et que ça ne monte plus, ou si ça fait un bruit de gravier, les galets sont morts -> dégonder le vantail et changer les DEUX chariots.'},
- reg_baie_gache:{r:'LE GESTE PRO — VERROUILLAGE & ÉTANCHÉITÉ DE BAIE :\n\n• Si le crochet tape à côté de la gâche :\nUne fois que ton vantail est bien d’aplomb, ne touche plus aux roulettes ! Dévisse légèrement la gâche sur le montant fixe du cadre (elle a des trous oblongs prévus pour ça), glisse-la en face du crochet de la crémone et resserre.\n\n• Si l’air passe au milieu (chicane centrale entre les 2 vantaux) :\nContrôle les joints brosses (s’ils sont couchés ou usés, ils se changent au mètre en les glissant dans la rainure) et vérifie que les deux vantaux s’emboîtent bien à fond.'},
- reg_kit:{r:'KIT DE SURVIE DANS LA POCHE AVANT D’INTERVENIR :\n\n• Jeu de clés Allen (surtout la 4 mm, le standard absolu en menuiserie).\n• Embouts Torx T15 et T20 + cruciforme PZ2.\n• Spray lubrifiant sec au PTFE / Téflon (JAMAIS de graisse épaisse ni de WD-40 classique dans une crémone ou un rail : ça colle la poussière et crée une pâte abrasive).\n• Crayon à papier (pour repérer l’alignement des galets/gâches) + réglet métallique.'},
- m_root:{q:'Quel conseil métier / mentor veux-tu vérifier ?',o:[['🛡️ Droit d’accès & Responsabilité légale','m_loi'],['📋 Assurance client après effraction','m_ass'],['💶 Justifier son tarif & éviter les impayés','m_prix'],['⚠️ Pièges fréquents de débutant sur chantier','m_piege']]},
- m_loi:{r:'RÈGLE D’OR DU SERRURIER :\n1. Porte claquée : exige TOUJOURS une pièce d’identité + justificatif de domicile (ou attestation sur l’honneur écrite + photo pièce ID avant ouverture).\n2. Si le client n’a ses papiers qu’à l’intérieur : ouvre la porte en sa présence, entre avec lui et photographie immédiatement sa pièce d’identité + facture à son nom.\n3. Locataire vs Propriétaire : un locataire a le droit de changer son cylindre sans accord tant qu’il remet l’ancien en partant. En cas de doute sur un conflit familial/expulsion, refuse l’ouverture sans huissier ou police.'},
- m_ass:{r:'CE QUE L’ASSURANCE DU CLIENT EXIGE :\n• Mentionner explicitement sur la facture/devis : « Remplacement à l’identique suite à effraction / tentative d’effraction ».\n• Si tu poses un cylindre ou une serrure A2P* / A2P**, note bien la certification sur la facture : l’assureur rembourse souvent mieux si le niveau de sécurité d’origine est respecté.\n• Ne jette JAMAIS l’ancien cylindre cassé ou la serrure fracturée : laisse-les au client dans un sac, l’expert d’assurance peut les réclamer.'},
- m_prix:{r:'CONSEILS MENTOR SUR LE CHIFFRAGE :\n1. Annonce TOUJOURS le forfait déplacement + ouverture AVANT de sortir tes outils, et fais signer le devis/ordre de réparation sur place (surtout en soirée/week-end).\n2. Avec ta remise -40% Héraclès au Forum du Bâtiment, ne casse pas tes prix : vends au tarif public conseillé (ou coef 1,4 à 1,6 sur ton achat net) pour couvrir tes charges, ton camion, ton stock et ta garantie décennale/RC Pro.'},
- m_piege:{r:'LES 4 PIÈGES À ÉVITER :\n1. Cylindre qui dépasse de plus de 3 mm côté extérieur : interdit en sécurité (arrachable à la pince en 10 secondes).\n2. Porte claquée : ne perce JAMAIS un cylindre sans avoir tenté la radio, le by-pass ou le crochetage simple. Un client qui te voit ouvrir proprement sans casser te recommande à tout son immeuble.\n3. Volet roulant : ne branche jamais un moteur neuf sans avoir vérifié que les attaches tablier et les coulisses sont saines (sinon le moteur neuf force et grille).\n4. Baie vitrée : change toujours les DEUX chariots à galets en même temps, jamais un seul (sinon le vantail penche et use le neuf en 6 mois).'},
- s_root:{q:'Situation serrurerie ?',o:[['Porte claquée','c1'],['Clé cassée / cylindre bloqué','k1'],['Porte forcée / effraction','f1']]},
- c1:{q:'Droit d’accès vérifié (pièce ID, bail, accord proprio) ?',o:[['Non','x'],['Oui','c2']]},
- x:{r:'STOP : ne jamais ouvrir sans justificatif ou accord propriétaire.'},
- c2:{r:'1. Tenter d’abord l’ouverture fine (radio / feuille mica) si demi-tour seul et porte non verrouillée.\n2. Si porte blindée ou joint à lèvre épais : vérifier si un by-pass par la boîte aux lettres ou l’œilleton est possible avant de percer.\n3. Contrôler le jeu de gâche et tester porte ouverte puis fermée avant de partir.'},
- k1:{r:'1. Extraire le morceau de clé avec un extracteur fin ou une lame de scie à chantourner (dents vers soi) après un coup de lubrifiant sec (PTFE, jamais de graisse épaisse).\n2. Si cylindre usé ou bloqué : mesurer A et B (onglet Mesure) et poser un cylindre débrayable.'},
- f1:{r:'1. Photos AVANT de toucher à quoi que ce soit !\n2. Sécuriser l’accès (pose d’un verrou provisoire ou remplacement à l’identique).\n3. Remettre la fiche au client avec la mention « suite à effraction » et lui laisser les pièces cassées pour l’expert.'},
- v_root:{q:'Quel symptôme sur le volet roulant ?',o:[['Moteur muet (ne réagit plus du tout)','v_muet'],['Bruit anormal (claquement, grincement, grognement)','v_bruit'],['Moteur fatigué (peine à monter, s’arrête en route)','v_fat'],['Fins de course déréglées / télécommande','v_fdc']]},
- v_muet:{q:'Entends-tu un petit "clic" ou un léger bourdonnement quand tu appuies sur le bouton ?',o:[['Aucun son, silence total','v_m1'],['Oui, il bourdonne ou clique mais ne tourne pas','v_m2']]},
- v_m1:{r:'1. Vérifier le disjoncteur au tableau et la pile de la télécommande.\n2. Ouvrir le coffre (⚠️ couper le courant avant d’ouvrir !) et tester l’arrivée du 230V au multimètre.\n3. Si le 230V arrive bien au moteur mais qu’il reste muet : moteur HS (ou sécurité thermique déclenchée : attendre 15 min qu’il refroidisse).'},
- v_m2:{r:'Le moteur reçoit le courant mais l’arbre est bloqué ou le condensateur est mort :\n• Vérifier si une lame du tablier est sortie des coulisses ou bloquée en travers.\n• Si le tablier est libre et que le moteur grogne sans force : condensateur permanent HS (remplaçable sur certains moteurs filaires) ou moteur en fin de vie à changer.'},
- v_bruit:{q:'Quel type de bruit exactement ?',o:[['Claquement sec / craquement à la montée ou descente','v_b1'],['Grognement sourd / vibration électrique','v_b2'],['Frottement métallique continu','v_b3']]},
- v_b1:{r:'Cause mécanique dans le coffre :\n• Attache tablier cassée ou décrochée de l’axe.\n• Verrou automatique (anti-relevage) grippé ou cassé.\n• Embout d’axe (coté opposé au moteur) sorti de son logement ou roulement HS.'},
- v_b2:{r:'Frein moteur fatigué ou engrenage interne (réducteur) usé : si le volet redescend tout seul de quelques centimètres après l’arrêt, le frein électromagnétique est mort -> Prévoir le remplacement du moteur.'},
- v_b3:{r:'Tablier décalé latéralement qui frotte contre la joue du coffre ou la coulisse : recentrer les lames et vérifier les embouts de lames.'},
- v_fat:{r:'Diag moteur fatigué (à changer si) :\n1. Il monte par à-coups ou s’arrête à mi-chemin puis repart 10 min plus tard (surchauffe bobinage -> moteur usé).\n2. Il n’arrive plus à soulever le tablier sans aide manuelle (perte de couple / condensateur HS).\n👉 Utilise l’onglet Mesure pour calculer le couple (Nm) du moteur neuf à commander.'},
- v_fdc:{r:'Consulte directement l’onglet « 📡 Reset/Tel » en bas pour avoir la procédure exacte Somfy, Came, Bubendorff ou Simu.'},
- b_root:{q:'Quel souci sur la baie vitrée / fenêtre ?',o:[['Baie coulissante très dure à pousser (chariots HS)','b1'],['Poignée tourne dans le vide / ne verrouille plus','b2'],['Besoin du pas-à-pas de réglage complet','reg_root']]},
- b1:{r:'90 % du temps : les chariots à galets (roulettes en bas du vantail) sont usés ou encrassés, ou le rail alu est déformé.\n👉 Dégonder le vantail (soulever vers le haut et tirer le bas vers soi), prendre en photo le chariot, mesurer sa largeur/hauteur et commander toujours la PAIRE.'},
- b2:{r:'Crémone de baie HS ou carré de poignée cassé. Démonter la poignée et dévisser la têtière sur la tranche pour relever la marque (Ferco, Roto, Gu, Maco) et l’entraxe de fixation.'}
-};
-
-/* Fiche d'intervention & alertes */
-const PB=['Volet en panne / moteur','Télécommande / Reset','Réglage fenêtre / baie','Baie vitrée / ouvrant','Porte claquée','Clé / cylindre HS','Porte forcée','Autre'],PT=['Volet roulant','Baie vitrée','Fenêtre OB','Porte entrée','Porte palière','Blindée / Coupe-feu'];
-const newD=(base={})=>({id:uid(),date:today(),nom:base.nom||'',adr:base.adr||'',tel:base.tel||'',pb:'',porte:base.porte||'Volet roulant',serr:'',pieces:[],temps:'',notes:'',rel:{...REL},av:[],ap:[],ok:false});
-
-function alerts(d){const a=[],p=d.pieces||[];
- if(['Volet roulant'].includes(d.porte)||p.some(x=>x.type==='Moteur volet'))a.push(['r','Électricité 230V : couper le disjoncteur avant d’ouvrir le coffre (habilitation électrique requise pour raccordement secteur).']);
- if(d.pb==='Porte forcée')a.push(['r','Effraction : prends des photos AVANT de toucher à quoi que ce soit pour l’assurance du client.']);
- if(d.porte==='Blindée / Coupe-feu')a.push(['r','Porte blindée / coupe-feu : interdiction de modifier la structure ou dégrader la certification.']);
- if(d.porte==='Porte entrée'&&p.some(x=>x.type==='Cylindre'&&!x.deb))a.push(['w','Porte d’entrée : conseille un cylindre débrayable (fonction urgence).']);
- p.filter(x=>x.type==='Cylindre').forEach(x=>{
-  const A=+d.rel.A,B=+d.rel.B;
-  if(A&&x.ext-A>3)a.push(['r',`Règle des 3 mm : cylindre (${x.ext} mm) dépasse de ${x.ext-A} mm côté ext. !`]);
- });
- return a.map(([k,t])=>`<div class="al ${k==='r'?'r':''}">⚠️ ${E(t)}</div>`).join('')||'<div class="ok">✅ Aucun point de vigilance bloquant.</div>'}
-
+/* Fiche */
+const PB=['Volet en panne','Télécommande / reset','Réglage fenêtre ou baie','Porte claquée','Clé ou cylindre HS','Porte forcée','Autre'],PT=['Volet roulant','Baie vitrée','Fenêtre OB','Porte d’entrée','Porte palière','Blindée / coupe-feu'];
+const newD=(b={})=>({id:uid(),date:today(),nom:b.nom||'',adr:b.adr||'',tel:b.tel||'',pb:'',porte:b.porte||'Volet roulant',mat:'',pieces:[],temps:'',notes:'',rel:{...REL},av:[],ap:[],ok:false});
+function alerts(d){const a=[],p=d.pieces;
+ if(d.porte==='Volet roulant'||p.some(x=>x.type==='Moteur volet'))a.push(['r','Couper le disjoncteur avant d’ouvrir le coffre. Le raccordement secteur demande une habilitation électrique.']);
+ if(d.pb==='Porte forcée')a.push(['r','Effraction : photos avant toute intervention, pour l’assurance du client.']);
+ if(d.porte==='Blindée / coupe-feu')a.push(['r','Porte blindée ou coupe-feu : ne pas modifier la structure ni dégrader la certification.']);
+ if(d.porte==='Porte d’entrée'&&p.some(x=>x.type==='Cylindre'&&!x.deb))a.push(['w','Porte d’entrée : conseiller un cylindre débrayable.']);
+ p.filter(x=>x.type==='Cylindre').forEach(x=>{const A=+d.rel.A;if(A&&x.ext-A>3)a.push(['r',`Cylindre ${x.ext} mm : dépasse de ${x.ext-A} mm côté extérieur (maximum 3 mm).`])});
+ return a.map(([k,t])=>`<div class="al ${k==='r'?'r':''}">${E(t)}</div>`).join('')||'<div class="ok">Aucun point de vigilance.</div>'}
 const opt=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('');
-const thumbs=(ids)=>`<div class="th" data-ph="${ids.join(',')}">${ids.map(i=>`<img data-p="${i}" alt="">`).join('')}</div>`;
-
-function renalto(f){
- const l=f.pieces.map(p=>`- Fourniture et pose : ${p.label}${p.refF?' (Réf. : '+p.refF+')':''}`).join('\n')||'- Déplacement, diagnostic, réglages et essais de fonctionnement (sans fourniture)';
- return`Intervention du ${f.date.split('-').reverse().join('/')} (${f.pb||'Dépannage'} — ${f.porte}) :\n${l}\n- Main-d'œuvre dépannage, réglage et contrôle (${f.temps||'?'} min)${f.notes?'\nNote chantier : '+f.notes:''}`.trim()
-}
-
-const topBar=(title)=>`<div class="top"><h1>${title}</h1><div style="display:flex;gap:6px"><button class="tbtn" data-a="torch">🔦 Torche</button><button class="tbtn" data-a="sun">${sun?'🌙 Normal':'☀️ Soleil'}</button></div></div>`;
+const devis=f=>`Intervention du ${f.date.split('-').reverse().join('/')} (${f.pb||'Dépannage'}, ${f.porte}) :\n${f.pieces.map(p=>`- Fourniture et pose : ${p.label}${p.refF?' (réf. '+p.refF+')':''}`).join('\n')||'- Déplacement, diagnostic, réglages et essais'}\n- Main-d’œuvre : réglage et contrôle (${f.temps||'?'} min)${f.notes?'\nNote : '+f.notes:''}`;
 
 /* Vues */
+const top=t=>`<div class="top"><h1>${t}</h1><div style="display:flex;gap:6px"><button class="s" data-a="torch">Torche</button><button class="s" data-a="sun">${sun?'Normal':'Plein soleil'}</button></div></div>`;
+const inp=(l,k,v,x='')=>`<div><label>${l}</label><input ${x} data-p="${k}" value="${E(v)}"></div>`;
 const V={
-home:()=>`${topBar('🔧 Le Coup de Main')}
-${Date.now()-DB.last>6048e5?'<div class="al">💾 Pense à exporter ta sauvegarde hebdomadaire.</div>':''}
-<button class="big p" data-a="newf">➕ Nouvelle intervention chantier</button>
-<button class="big g" data-a="go" data-t="prix">💶 Chiffrage & Marge (-40% Héraclès)</button>
-<button class="big" data-a="go" data-t="dia" data-n="reg_root">🔧 Didacticiel Réglages (Fenêtre & Baie)</button>
-<button class="big w" data-a="go" data-t="scan">📷 Photo pièce / Google Lens & Fournisseurs</button>
-<button class="big" data-a="go" data-t="tel">📡 Télécommandes & Reset (Somfy, Came…)</button>
-<button class="big" data-a="go" data-t="dia" data-n="root">🩺 Mentor & Diagnostic Terrain</button>
-<button class="big" data-a="go" data-t="mes">📏 Mesures & Calcul couple moteur</button>
-<div class="card"><h2>💾 Sauvegarde tablette</h2><button class="p big" data-a="exp">Exporter ma sauvegarde (.json)</button><label>Restaurer une sauvegarde</label><input type="file" accept=".json" data-a="imp"><div class="m">${DB.fiches.length} fiche(s) client · ${DB.cat.length} pièces en base</div></div>`,
-
-prix:()=>`${topBar('💶 Chiffrage & Marge Pro')}
-<div class="card">
-<h2>1. Pièce fournisseur (ex: Forum du Bâtiment)</h2>
-<div class="g">
-<div><label>Prix public tarif HT (€)</label><input type="number" inputmode="decimal" data-p="pub" value="${E(PRIX.pub)}"></div>
-<div><label>Ta remise pro (%)</label><input type="number" inputmode="numeric" data-p="rem" value="${E(PRIX.rem)}"></div>
-<div><label>Coef. revente client</label><input type="number" step="0.1" inputmode="decimal" data-p="coef" value="${E(PRIX.coef)}"></div>
-</div>
-<h2>2. Main-d'œuvre & Déplacement</h2>
-<div class="g">
-<div><label>Taux horaire MO HT (€)</label><input type="number" inputmode="decimal" data-p="mo" value="${E(PRIX.mo)}"></div>
-<div><label>Temps prévu (min)</label><input type="number" inputmode="numeric" data-p="tps" value="${E(PRIX.tps)}"></div>
-<div><label>Forfait déplacement HT (€)</label><input type="number" inputmode="decimal" data-p="dep" value="${E(PRIX.dep)}"></div>
-<div><label>TVA applicable</label><select data-p="tva"><option value="10" ${+PRIX.tva===10?'selected':''}>10% (Rénovation habitation > 2 ans)</option><option value="20" ${+PRIX.tva===20?'selected':''}>20% (Standard / Pro / Neuf)</option></select></div>
-</div>
-<label style="display:flex;gap:10px;align-items:center;color:var(--t);background:var(--bg);padding:10px;border-radius:10px;margin-top:10px"><input type="checkbox" style="width:30px;min-height:30px;flex-shrink:0" data-p="sap" ${PRIX.sap?'checked':''}>Éligible Accès SAP (Crédit d'impôt 50% petit bricolage)</label>
-</div>
-<div id="pres">${calcPrix()}</div>`,
-
-scan:()=>`${topBar('📷 Photo & Recherche Fournisseur')}
-<div class="card">
-<h2>1. Prendre en photo la pièce ou l’étiquette</h2>
-<div class="m">Prends bien net : la plaque signalétique du moteur (couple Nm, marque), le chariot de baie vitrée posé à côté d’un mètre, ou le marquage sur la têtière.</div>
-<input type="file" accept="image/*" capture="environment" data-a="scanPh" style="margin-top:8px">
-${scanPhoto?`<div style="margin-top:10px;text-align:center"><img src="${scanPhoto}" style="max-width:100%;max-height:240px;border-radius:10px;border:2px solid var(--b)"></div>`:''}
-</div>
-<div class="card">
-<h2>2. Identifier sur Google Lens ou chez tes fournisseurs</h2>
-<button class="big p" style="margin-top:4px" data-a="openLens">🔍 Ouvrir Google Lens / Recherche image</button>
-<label>Marque ou référence lue sur la pièce</label>
-<input id="scanQIn" placeholder="ex: Cylindre Héraclès, Somfy LT50, chariot Ferco..." value="${E(scanQuery)}">
-<div class="g" style="margin-top:8px">
-<button class="p" data-a="web" data-s="forum">🏆 Forum du Bâtiment (-40% Héraclès)</button>
-<button data-a="web" data-s="foussier">🛒 Foussier</button>
-<button data-a="web" data-s="4roll">🛒 4ROLL (Alsace)</button>
-<button data-a="web" data-s="servistores">🛒 Servistores Sud</button>
-<button data-a="web" data-s="euromatik">🛒 Euromatik</button>
-<button data-a="web" data-s="lab">🛒 LAB Fermeture</button>
-<button data-a="web" data-s="ferco">🛒 Ferco / Baies</button>
-</div>
-</div>`,
-
-tel:()=>`${topBar('📡 Télécommandes & Reset')}
-<div class="pill-row">
-${Object.entries(BRANDS).map(([k,v])=>`<button class="pill ${brandSel===k?'on':''}" data-a="br" data-b="${k}">${E(v.name.split(' (')[0])}</button>`).join('')}
-</div>
-<div class="card">
-<h2>${E(BRANDS[brandSel].name)}</h2>
-<h3>🔄 Réinitialisation / Remise à zéro</h3>
-<div class="step-box">${E(BRANDS[brandSel].reset).replace(/\n/g,'<br>')}</div>
-<h3>↕️ Réglage des fins de course (Haut / Bas)</h3>
-<div class="step-box">${E(BRANDS[brandSel].fdc).replace(/\n/g,'<br>')}</div>
-</div>
-<div class="card">
-<h2>💡 Astuce mixte Came / Somfy</h2>
-<div class="m">Si un client a un portail Came et des volets Somfy et veut tout sur une seule télécommande : il faut poser un <b>récepteur radio externe</b> (ex: récepteur Somfy RTS sur la carte Came, ou récepteur Came sur l’entrée filaire du volet) car les protocoles radio ne parlent pas la même langue directement.</div>
-</div>`,
-
-cat:()=>`${topBar('📖 Catalogue multi-métiers')}
-<div class="pill-row">
-<button class="pill ${!F.met?'on':''}" data-a="fmet" data-m="">Tout (${DB.cat.length})</button>
-<button class="pill ${F.met==='serr'?'on':''}" data-a="fmet" data-m="serr">🔐 Serrurerie</button>
-<button class="pill ${F.met==='vol'?'on':''}" data-a="fmet" data-m="vol">🪟 Volets</button>
-<button class="pill ${F.met==='baie'?'on':''}" data-a="fmet" data-m="baie">🚪 Baies vitrées</button>
-</div>
-<div class="card"><input data-f="q" placeholder="Recherche par nom, cote, référence..." value="${E(F.q||'')}"></div>
-<div class="g" style="margin-bottom:10px">
-<button class="w" data-a="togNewC">${showNewC?'✖ Fermer':'➕ Pièce manuelle'}</button>
-<button class="g" data-a="togCsv">${showCsv?'✖ Fermer CSV':'📥 Importer CSV Fournisseur'}</button>
-</div>
-${showCsv?`<div class="card" style="border-color:var(--g)"><h2>📥 Importer un export CSV Fournisseur</h2>
-<div class="m">Sélectionne ton fichier <b>.csv</b> (Forum du Bâtiment, Foussier, etc.). L’appli détecte automatiquement les colonnes Référence, Désignation, Marque ainsi que les cotes (30/40, axe 50, 20 Nm, A2P...).</div>
-<label>Classer les articles importés dans :</label>
-<select id="csvMet">
-<option value="auto">Détection automatique (Serrurerie / Volets / Baies)</option>
-<option value="serr">Tout en Serrurerie</option>
-<option value="vol">Tout en Volets & Moteurs</option>
-<option value="baie">Tout en Baies vitrées</option>
-</select>
-<label>Choisir le fichier .csv sur la tablette :</label>
-<input type="file" accept=".csv,.txt" data-a="impCsv">
-</div>`:''}
-${showNewC?`<div class="card" style="border-color:var(--w)"><h2>Nouvelle pièce terrain</h2>
-<label>Désignation</label><input id="nc_l" placeholder="ex: Cylindre Héraclès Y7 30/40">
-<div class="g">
-<div><label>Métier</label><select id="nc_m"><option value="serr">Serrurerie</option><option value="vol">Volets</option><option value="baie">Baies vitrées</option></select></div>
-<div><label>Réf. Fournisseur</label><input id="nc_r"></div>
-</div><button class="p big" style="margin-top:10px" data-a="saveNewC">💾 Enregistrer</button></div>`:''}
-<div id="res"></div>`,
-
-mes:()=>`${topBar('📏 Mesures & Calculs')}
-<div class="card"><h2>🪟 Calculateur moteur volet roulant</h2>
-<div class="g">
-<div><label>Largeur tablier (cm)</label><input type="number" inputmode="numeric" data-r="vL" placeholder="ex: 240" value="${E(REL.vL||'')}"></div>
-<div><label>Hauteur tablier (cm)</label><input type="number" inputmode="numeric" data-r="vH" placeholder="ex: 215" value="${E(REL.vH||'')}"></div>
-<div><label>Matière lames</label><select data-r="vMat"><option value="alu" ${REL.vMat==='alu'?'selected':''}>Aluminium</option><option value="pvc" ${REL.vMat==='pvc'?'selected':''}>PVC</option><option value="bois" ${REL.vMat==='bois'?'selected':''}>Bois / Renforcé</option></select></div>
-</div></div><div id="vres">${calcCouple()}</div>
-<div class="card"><h2>🔐 Mesure cylindre & serrure</h2>
-<div class="g">
-<div><label>A : Extérieur (mm)</label><input type="number" inputmode="decimal" data-r="A" value="${E(REL.A||'')}"></div>
-<div><label>B : Intérieur (mm)</label><input type="number" inputmode="decimal" data-r="B" value="${E(REL.B||'')}"></div>
-<div><label>Cote sous tête (mm)</label><input type="number" inputmode="decimal" data-r="st" value="${E(REL.st||'')}"></div>
-<div><label>Axe serrure / baie (mm)</label><input type="number" inputmode="decimal" data-r="axe" value="${E(REL.axe||'')}"></div>
-</div></div><div id="mres">${mesRes()}</div>`,
-
-dia:()=>{const n=N[node];return`${topBar('🩺 Mentor & Didacticiels')}<div class="card">${n.r?`<h2>Geste pro & conduite à tenir</h2><div class="step-box">${E(n.r).replace(/\n/g,'<br>')}</div><div class="g" style="margin-top:10px"><button class="p" data-a="dn" data-n="reg_root">🔧 Tous les réglages</button><button class="g" data-a="go" data-t="prix">💶 Chiffrer</button></div><button class="big" style="margin-top:8px" data-a="dn" data-n="root">↺ Menu principal Mentor / Diag</button>`:`<h2>${E(n.q)}</h2>${n.o.map(([t,x])=>`<button class="big" data-a="dn" data-n="${x}">${E(t)}</button>`).join('')}${node!=='root'?'<button class="d" data-a="dn" data-n="root">↺ Retour début</button>':''}`}</div>`},
-
-fic:()=>{const d=D;return d?`${topBar('📋 Fiche chantier')}<div class="card"><div class="g"><div><label>Client</label><input data-d="nom" placeholder="ex: M. Dupont" value="${E(d.nom)}"></div><div><label>Téléphone</label><input type="tel" data-d="tel" value="${E(d.tel)}"></div></div><label>Adresse</label><input data-d="adr" value="${E(d.adr)}">
-<div class="g"><div><label>Panne / Objet</label><select data-d="pb"><option value="">— Choisir —</option>${opt(PB,d.pb)}</select></div><div><label>Ouvrant concerné</label><select data-d="porte">${opt(PT,d.porte)}</select></div></div><label>Matériel en place / Marque</label><input data-d="serr" placeholder="ex: Moteur Somfy 20Nm, cylindre Héraclès..." value="${E(d.serr)}"></div>
-<div class="card"><h2>⚠️ Points de vigilance</h2><div id="al">${alerts(d)}</div></div>
-<div class="card"><h2>Pièces posées / à commander</h2><div id="pcs">${d.pieces.map((p,i)=>`<div class="tag">${E(p.label)} <b data-a="rp" data-i="${i}" style="cursor:pointer;color:var(--r);padding-left:6px">✕</b></div>`).join('')||'<span class="m">Aucune pièce</span>'}</div><div class="g" style="margin-top:8px"><button data-a="go" data-t="cat">📖 Catalogue</button><input id="free" placeholder="Pièce libre..."><button data-a="free">➕ Ajouter</button></div></div>
-<div class="card"><h2>📸 Photos avant / après</h2><label>Avant intervention</label><input type="file" accept="image/*" capture="environment" data-a="ph" data-k="av">${thumbs(d.av)}<label>Après intervention</label><input type="file" accept="image/*" capture="environment" data-a="ph" data-k="ap">${thumbs(d.ap)}</div>
-<div class="card"><label>Temps passé (min)</label><input type="number" inputmode="numeric" data-d="temps" value="${E(d.temps)}"><label>Notes pour devis Renalto</label><textarea data-d="notes">${E(d.notes)}</textarea>
-<label style="display:flex;gap:12px;align-items:center;color:var(--t);background:var(--bg);padding:10px;border-radius:10px;margin-top:8px"><input type="checkbox" style="width:34px;min-height:34px;flex-shrink:0" data-d="ok" ${d.ok?'checked':''}>Droit d’accès et sécurité électrique vérifiés</label></div>
-<button class="big p" data-a="sf">💾 Enregistrer la fiche</button>`:`${topBar('📋 Fiches')}<button class="big p" data-a="newf">➕ Démarrer une intervention</button>`},
-
-lst:()=>{
- const filtered=DB.fiches.slice().reverse().filter(f=>!qFic||(f.nom+f.adr+f.pb).toLowerCase().includes(qFic.toLowerCase()));
- return`${topBar('🗂️ Clients')}<div class="card"><input id="qFicIn" placeholder="🔍 Rechercher un client, une adresse..." value="${E(qFic)}"></div>
- ${filtered.length?filtered.map(f=>`<div class="card"><b>${E(f.nom||'Client sans nom')}</b> — ${E(f.date.split('-').reverse().join('/'))}<div class="m">${E(f.adr||'')} · ${E(f.pb||'')} · ${f.pieces.length} pièce(s)</div>
- <div class="g" style="margin-top:8px"><button class="p" data-a="cp" data-id="${f.id}">📋 Copier Renalto</button><button data-a="reopen" data-id="${f.id}">➕ Nouvelle inter.</button><button data-a="ef" data-id="${f.id}">✏️ Ouvrir</button><button class="d" data-a="df" data-id="${f.id}">🗑️</button></div></div>`).join(''):'<div class="card m">Aucune fiche.</div>'}`
-}};
-
-const TABS=[['home','🏠','Accueil'],['prix','💶','Chiffrage'],['scan','📷','Photo/Lens'],['tel','📡','Reset/Tel'],['dia','🩺','Mentor/Tuto'],['mes','📏','Mesures'],['cat','📖','Pièces'],['fic','📋','Fiche'],['lst','🗂️','Clients']];
-function render(){
- document.documentElement.dataset.theme=sun?'sun':'';
- $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button data-a="go" data-t="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}</button>`).join('');
- $('#app').innerHTML=V[tab]();
- if(tab==='cat')$('#res').innerHTML=cards(filt(),!!D);
- document.querySelectorAll('[data-ph]').forEach(async w=>{for(const im of w.querySelectorAll('img')){const v=await get('p:'+im.dataset.p);if(v)im.src=v}});
- window.scrollTo(0,0);
-}
-
-function compress(file){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(file)})}
+home:()=>`${top('Le Coup de Main')}${Date.now()-DB.last>6048e5?'<div class="al">Sauvegarde conseillée : la dernière date de plus d’une semaine.</div>':''}
+<button class="big p" data-a="newf">Nouvelle intervention</button>
+<button class="big" data-a="go" data-t="prix">Chiffrage et marge</button>
+<button class="big" data-a="go" data-t="mes">Mesures : cylindre et moteur de volet</button>
+<button class="big" data-a="go" data-t="guide">Guides : réglages, diagnostic, télécommandes</button>
+<button class="big" data-a="go" data-t="cat">Catalogue de pièces</button>
+<button class="big" data-a="go" data-t="scan">Photo de la pièce, Lens et fournisseurs</button>
+<div class="card"><h2>Sauvegarde</h2><button class="big p" data-a="exp">Exporter (.json)</button><label>Restaurer une sauvegarde</label><input type="file" accept=".json" data-a="imp"><div class="m">${DB.fiches.length} fiche(s) · ${DB.cat.length} pièces</div></div>`,
+prix:()=>`${top('Chiffrage')}<div class="card"><h2>Pièce</h2><div class="g">${inp('Prix public HT (€)','pub',PRIX.pub,'type=number inputmode=decimal')}${inp('Remise pro (%)','rem',PRIX.rem,'type=number inputmode=decimal')}${inp('Coefficient de revente','coef',PRIX.coef,'type=number step=.1 inputmode=decimal')}</div>
+<h2 style="margin-top:14px">Main-d’œuvre et déplacement</h2><div class="g">${inp('Taux horaire HT (€)','mo',PRIX.mo,'type=number inputmode=decimal')}${inp('Temps (min)','tps',PRIX.tps,'type=number inputmode=numeric')}${inp('Déplacement HT (€)','dep',PRIX.dep,'type=number inputmode=decimal')}
+<div><label>TVA</label><select data-p="tva"><option value="10" ${+PRIX.tva===10?'selected':''}>10 % (logement de plus de 2 ans)</option><option value="20" ${+PRIX.tva===20?'selected':''}>20 %</option></select></div></div></div><div id="pres">${prixView()}</div>`,
+mes:()=>`${top('Mesures')}<div class="card"><h2>Moteur de volet roulant</h2><div class="g">
+<div><label>Largeur tablier (cm)</label><input type="number" inputmode="numeric" data-r="vL" value="${E(REL.vL||'')}"></div>
+<div><label>Hauteur tablier (cm)</label><input type="number" inputmode="numeric" data-r="vH" value="${E(REL.vH||'')}"></div>
+<div><label>Lames</label><select data-r="vMat"><option value="alu" ${REL.vMat==='alu'||!REL.vMat?'selected':''}>Aluminium</option><option value="pvc" ${REL.vMat==='pvc'?'selected':''}>PVC</option><option value="bois" ${REL.vMat==='bois'?'selected':''}>Bois ou renforcé</option></select></div></div><div id="vres" style="margin-top:10px">${couple()}</div></div>
+<div class="card"><h2>Cylindre</h2><div class="g"><div><label>A : extérieur (mm)</label><input type="number" inputmode="decimal" data-r="A" value="${E(REL.A||'')}"></div><div><label>B : intérieur (mm)</label><input type="number" inputmode="decimal" data-r="B" value="${E(REL.B||'')}"></div></div><div id="mres" style="margin-top:10px">${cyl()}</div></div>`,
+scan:()=>`${top('Photo de la pièce')}<div class="card"><h2>1. Photographier</h2><div class="m">Plaque du moteur (couple, marque), chariot posé à côté d’un mètre, marquage sur la têtière : en gros plan, bien net.</div><input type="file" accept="image/*" capture="environment" data-a="scanPh" style="margin-top:10px">${scanPhoto?`<img src="${scanPhoto}" alt="Pièce photographiée" style="max-width:100%;max-height:260px;border-radius:8px;margin-top:10px">`:''}</div>
+<div class="card"><h2>2. Identifier</h2><button class="big p" data-a="lens">Ouvrir Google Lens</button><div class="m">Si Lens te redemande de t’inscrire, passe par l’appli Google de la tablette : elle garde ta connexion.</div><label>Marque ou référence lue sur la pièce</label><input id="scanQ" placeholder="Ex : Somfy LT50, chariot Ferco" value="${E(scanQ)}"><h2 style="margin-top:14px">3. Chercher chez un fournisseur</h2><div class="g"><button class="p" data-a="web" data-s="forum">Forum du Bâtiment</button><button data-a="web" data-s="foussier">Foussier</button><button data-a="web" data-s="4roll">4ROLL</button><button data-a="web" data-s="servistores">Servistores</button><button data-a="web" data-s="euromatik">Euromatik</button></div></div>`,
+guide:()=>`${top('Guides')}<div class="pills">${GT.map(([k,l])=>`<button class="${gtab===k?'on':''}" data-a="gt" data-k="${k}">${l}</button>`).join('')}</div>
+${gtab==='tel'?'<div class="al">Procédures indicatives : vérifier la notice du modèle exact avant de réinitialiser un moteur.</div>':''}${G[gtab].map(([t,s])=>`<details class="card"><summary>${E(t)}</summary><p>${br(s)}</p></details>`).join('')}`,
+cat:()=>`${top('Catalogue')}<div class="pills"><button class="${!F.met?'on':''}" data-a="fmet" data-m="">Tout (${DB.cat.length})</button>${Object.entries(MET).map(([k,l])=>`<button class="${F.met===k?'on':''}" data-a="fmet" data-m="${k}">${l}</button>`).join('')}</div>
+<div class="card"><input data-f="q" placeholder="Nom, cote, référence" value="${E(F.q||'')}"></div>
+<button class="big" data-a="togCsv">${showCsv?'Fermer l’import':'Importer un CSV fournisseur'}</button>
+${showCsv?`<div class="card"><div class="m">Colonnes reconnues : référence, désignation, marque. Cotes lues dans le libellé (30/40, axe 50, 20 Nm, A2P).</div><label>Classer dans</label><select id="csvMet"><option value="auto">Détection automatique</option><option value="serr">Serrurerie</option><option value="vol">Volets</option><option value="baie">Baies</option></select><label>Fichier .csv</label><input type="file" accept=".csv,.txt" data-a="impCsv"></div>`:''}
+<div class="card"><h2>Pièce manuelle</h2><input id="nc_l" placeholder="Désignation"><div class="g"><div><label>Métier</label><select id="nc_m"><option value="serr">Serrurerie</option><option value="vol">Volets</option><option value="baie">Baies</option></select></div><div><label>Référence</label><input id="nc_r"></div></div><button class="p big" style="margin-top:10px" data-a="saveNewC">Enregistrer la pièce</button></div><div id="res"></div>`,
+fic:()=>{const d=D;if(!d){const l=DB.fiches.slice().reverse().filter(f=>!qFic||(f.nom+f.adr+f.pb).toLowerCase().includes(qFic.toLowerCase()));
+ return`${top('Fiches')}<button class="big p" data-a="newf">Nouvelle intervention</button><div class="card"><input id="qFicIn" placeholder="Rechercher un client ou une adresse" value="${E(qFic)}"></div>
+ ${l.length?l.map(f=>`<div class="card"><b>${E(f.nom||'Client sans nom')}</b> · ${E(f.date.split('-').reverse().join('/'))}<div class="m">${E(f.adr)} · ${E(f.pb)} · ${f.pieces.length} pièce(s)</div><div class="g" style="margin-top:10px"><button class="p s" data-a="cp" data-id="${f.id}">Copier pour le devis</button><button class="s" data-a="reopen" data-id="${f.id}">Même client</button><button class="s" data-a="ef" data-id="${f.id}">Ouvrir</button><button class="s d" data-a="df" data-id="${f.id}">Supprimer</button></div></div>`).join(''):'<div class="card m">Aucune fiche enregistrée.</div>'}`}
+ return`${top('Intervention')}<div class="card"><div class="g"><div><label>Client</label><input data-d="nom" value="${E(d.nom)}"></div><div><label>Téléphone</label><input type="tel" data-d="tel" value="${E(d.tel)}"></div></div><label>Adresse</label><input data-d="adr" value="${E(d.adr)}">
+ <div class="g"><div><label>Objet</label><select data-d="pb"><option value="">Choisir</option>${opt(PB,d.pb)}</select></div><div><label>Ouvrant</label><select data-d="porte">${opt(PT,d.porte)}</select></div></div><label>Matériel en place</label><input data-d="mat" placeholder="Marque, modèle" value="${E(d.mat)}"></div>
+ <div class="card"><h2>Points de vigilance</h2><div id="al">${alerts(d)}</div></div>
+ <div class="card"><h2>Pièces</h2><div id="pcs">${d.pieces.map((p,i)=>`<span class="tag">${E(p.label)} <b data-a="rp" data-i="${i}" style="cursor:pointer;color:var(--r)">✕</b></span>`).join('')||'<span class="m">Aucune pièce</span>'}</div><div class="g" style="margin-top:10px"><button data-a="go" data-t="cat">Catalogue</button><input id="free" placeholder="Pièce libre"><button data-a="free">Ajouter</button></div></div>
+ <div class="card"><h2>Photos</h2><label>Avant intervention</label><input type="file" accept="image/*" capture="environment" data-a="ph" data-k="av">${thumbs(d.av||[])}<label>Après intervention</label><input type="file" accept="image/*" capture="environment" data-a="ph" data-k="ap">${thumbs(d.ap||[])}</div>
+ <div class="card"><label>Temps passé (min)</label><input type="number" inputmode="numeric" data-d="temps" value="${E(d.temps)}"><label>Notes pour le devis</label><textarea data-d="notes">${E(d.notes)}</textarea>
+ <label style="display:flex;gap:12px;align-items:center;color:var(--t);margin-top:12px"><input type="checkbox" style="width:30px;min-height:30px;flex-shrink:0" data-d="ok" ${d.ok?'checked':''}>Droit d’accès et sécurité électrique vérifiés</label></div>
+ <button class="big p" data-a="sf">Enregistrer la fiche</button>`}};
+const TABS=[['home','Accueil'],['prix','Chiffrage'],['mes','Mesures'],['guide','Guides'],['cat','Pièces'],['fic','Fiches']];
+function render(){document.documentElement.dataset.theme=sun?'sun':'';
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-a="go" data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+ $('#app').innerHTML=V[tab]();if(tab==='cat')$('#res').innerHTML=cards(filt(),!!D);document.querySelectorAll('img[data-ph]').forEach(async im=>{const v=await get('p:'+im.dataset.ph);if(v)im.src=v});window.scrollTo(0,0)}
 let dt;const draft=()=>{clearTimeout(dt);dt=setTimeout(()=>set('draft',D),400)};
-
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id==='qFicIn'){qFic=t.value;render();$('#qFicIn').focus();return}
- if(t.id==='scanQIn'){scanQuery=t.value;return}
- if(t.dataset.p!=null){PRIX[t.dataset.p]=t.type==='checkbox'?t.checked:t.value;if($('#pres'))$('#pres').innerHTML=calcPrix();set('prix',PRIX);return}
- if(t.dataset.f!=null){F[t.dataset.f]=t.value;$('#res').innerHTML=cards(filt(),!!D)}
- else if(t.dataset.r){REL[t.dataset.r]=t.value;if(D)D.rel={...REL};if($('#mres'))$('#mres').innerHTML=mesRes();if($('#vres'))$('#vres').innerHTML=calcCouple();set('rel',REL)}
+ if(t.id==='scanQ'){scanQ=t.value;return}
+ if(t.id==='qFicIn'){qFic=t.value;const p=t.selectionStart;render();const n=$('#qFicIn');n.focus();n.setSelectionRange(p,p);return}
+ if(t.dataset.p!=null){PRIX[t.dataset.p]=t.value;$('#pres').innerHTML=prixView();set('prix',PRIX)}
+ else if(t.dataset.f!=null){F.q=t.value;$('#res').innerHTML=cards(filt(),!!D)}
+ else if(t.dataset.r){REL[t.dataset.r]=t.value;if(D)D.rel={...REL};if($('#mres'))$('#mres').innerHTML=cyl();if($('#vres'))$('#vres').innerHTML=couple();set('rel',REL)}
+ else if(t.dataset.d){D[t.dataset.d]=t.type==='checkbox'?t.checked:t.value;$('#al').innerHTML=alerts(D);draft()}});
+document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.a;
+ if(t.dataset.p!=null){PRIX[t.dataset.p]=t.value;$('#pres').innerHTML=prixView();set('prix',PRIX)}
+ else if(t.dataset.r){REL[t.dataset.r]=t.value;if($('#vres'))$('#vres').innerHTML=couple();set('rel',REL)}
  else if(t.dataset.d){D[t.dataset.d]=t.type==='checkbox'?t.checked:t.value;$('#al').innerHTML=alerts(D);draft()}
-});
-
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='sun'){sun=!sun;render()}
- else if(a==='torch'){toggleTorch()}
- else if(a==='torchOff'){$('#torchScr').style.display='none'}
- else if(a==='go'){tab=b.dataset.t;if(b.dataset.n)node=b.dataset.n;render()}
- else if(a==='dn'){node=b.dataset.n;render()}
- else if(a==='br'){brandSel=b.dataset.b;render()}
- else if(a==='fmet'){F.met=b.dataset.m;render()}
- else if(a==='openLens'){window.open('https://lens.google.com/','_blank')}
- else if(a==='web'){
-  const q=encodeURIComponent(scanQuery||'pièce détachée volet roulant serrurerie');
-  const urls={
-   forum:`https://www.leforumdubatiment.fr/recherche?controller=search&s=${q}`,
-   foussier:`https://www.foussier.fr/recherche?q=${q}`,
-   '4roll':`https://www.google.com/search?q=site:4roll.fr+${q}`,
-   servistores:`https://www.google.com/search?q=site:servistores.com+${q}`,
-   euromatik:`https://www.google.com/search?q=site:euromatik.fr+${q}`,
-   lab:`https://www.google.com/search?q=site:lab-fermeture.fr+${q}`,
-   ferco:`https://www.google.com/search?q=ferco+quincaillerie+fenetre+baie+${q}`
-  };
-  window.open(urls[b.dataset.s],'_blank');
- }
- else if(a==='copyPrix'){
-  if(D){
-   const pub=+PRIX.pub||0,rem=+PRIX.rem||0,coef=+PRIX.coef||1,mo=+PRIX.mo||0,tps=+PRIX.tps||0,dep=+PRIX.dep||0,tva=+PRIX.tva||10;
-   const ventePieceHT=pub*(1-rem/100)*coef;
-   const totalHT=ventePieceHT+(mo*(tps/60))+dep;
-   const totalTTC=totalHT*(1+tva/100);
-   D.temps=String(tps);
-   D.notes=(D.notes?D.notes+'\n':'')+`Chiffrage estimé : Pièce ${eur(ventePieceHT)} HT + MO (${tps} min) + Dépl. ${eur(dep)} HT = ${eur(totalHT)} HT (${eur(totalTTC)} TTC).`;
-   draft();toast('Chiffrage reporté sur la fiche !');tab='fic';render();
-  }
- }
+ else if(a==='impCsv'&&t.files[0]){try{const buf=await t.files[0].arrayBuffer();let tx=new TextDecoder('utf-8').decode(buf);if(tx.includes('\ufffd'))tx=new TextDecoder('windows-1252').decode(buf);
+  const r=importCSV(tx,$('#csvMet').value);if(!r)return toast('CSV vide ou illisible');await save();showCsv=false;toast(`${r.add} ajoutée(s), ${r.upd} mise(s) à jour`);render()}catch(_){toast('Erreur de lecture du CSV')}}
+ else if(a==='ph'&&t.files[0]){const id=uid(),y=scrollY;await set('p:'+id,await compress(t.files[0]));(D[t.dataset.k]=D[t.dataset.k]||[]).push(id);draft();render();scrollTo(0,y)}
+ else if(a==='scanPh'&&t.files[0]){scanPhoto=await compress(t.files[0]);render()}
+ else if(a==='imp'&&t.files[0]){try{const o=JSON.parse(await t.files[0].text());if(!o.db||!confirm('Remplacer les données actuelles ?'))return;DB=o.db;for(const k in (o.ph||{}))await set(k,o.ph[k]);await save();toast('Sauvegarde restaurée');render()}catch(_){toast('Fichier invalide')}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='sun'){sun=!sun;render()}else if(a==='torch')torch();else if(a==='torchOff')$('#torch').style.display='none';
+ else if(a==='go'){tab=b.dataset.t;render()}else if(a==='gt'){gtab=b.dataset.k;render()}else if(a==='fmet'){F.met=b.dataset.m;render()}
+ else if(a==='togCsv'){showCsv=!showCsv;render()}
  else if(a==='newf'){D=newD();tab='fic';render()}
- else if(a==='reopen'){const old=DB.fiches.find(x=>x.id===b.dataset.id);D=newD(old);tab='fic';toast('Nouvelle fiche pré-remplie');render()}
- else if(a==='copyRel'){if(D){D.rel={...REL};draft();toast('Cotes reportées')}}
- else if(a==='add'){if(!D){D=newD()}const c=DB.cat.find(x=>x.id===b.dataset.id);D.pieces.push({...c});draft();toast('Ajoutée à la fiche');}
+ else if(a==='lens'){window.open('https://lens.google.com/','_blank')}
+ else if(a==='web'){const q=encodeURIComponent(scanQ||'pièce détachée volet roulant serrurerie'),u={forum:`https://www.leforumdubatiment.fr/recherche?controller=search&s=${q}`,foussier:`https://www.foussier.fr/recherche?q=${q}`,'4roll':`https://www.google.com/search?q=site:4roll.fr+${q}`,servistores:`https://www.google.com/search?q=site:servistores.com+${q}`,euromatik:`https://www.google.com/search?q=site:euromatik.fr+${q}`};window.open(u[b.dataset.s],'_blank')}
+ else if(a==='reopen'){D=newD(DB.fiches.find(x=>x.id===id));tab='fic';toast('Fiche pré-remplie');render()}
+ else if(a==='ef'){D=DB.fiches.find(f=>f.id===id);tab='fic';render()}
+ else if(a==='copyRel'){D.rel={...REL};draft();toast('Cotes reportées')}
+ else if(a==='copyPrix'){const p=calcPrix();D.temps=String(PRIX.tps);D.notes=(D.notes?D.notes+'\n':'')+`Chiffrage : pièce ${eur(p.vente)} HT + MO ${eur(p.moHT)} + déplacement ${eur(p.dep)} = ${eur(p.ht)} HT (${eur(p.ttc)} TTC).`;draft();toast('Chiffrage reporté');tab='fic';render()}
+ else if(a==='add'){if(!D)D=newD();D.pieces.push({...DB.cat.find(x=>x.id===id)});draft();toast('Ajoutée à la fiche')}
  else if(a==='rp'){D.pieces.splice(+b.dataset.i,1);draft();render()}
  else if(a==='free'){const v=$('#free').value.trim();if(v){D.pieces.push({label:v,type:'Libre'});draft();render()}}
- else if(a==='togNewC'){showNewC=!showNewC;showCsv=false;render()}
- else if(a==='togCsv'){showCsv=!showCsv;showNewC=false;render()}
- else if(a==='saveNewC'){
-  const l=$('#nc_l').value.trim();if(!l){toast('Indique un nom');return}
-  DB.cat.unshift({id:uid(),met:$('#nc_m').value,type:'Terrain',label:l,refF:$('#nc_r').value.trim(),src:'Terrain',d:today()});
-  await save();showNewC=false;toast('Pièce ajoutée');render();
- }
- else if(a==='sf'){if(!D.ok){toast('⚠️ Coche la vérification d’accès');return}const i=DB.fiches.findIndex(f=>f.id===D.id);i<0?DB.fiches.push(D):DB.fiches[i]=D;await save();await del('draft');D=null;toast('Fiche enregistrée !');tab='lst';render()}
- else if(a==='cp'){const t=renalto(DB.fiches.find(f=>f.id===b.dataset.id));try{await navigator.clipboard.writeText(t);toast('📋 Copié pour Renalto !')}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('📋 Copié !')}}
- else if(a==='ef'){D=DB.fiches.find(f=>f.id===b.dataset.id);tab='fic';render()}
- else if(a==='df'){if(confirm('Supprimer cette fiche ?')){const f=DB.fiches.find(x=>x.id===b.dataset.id);for(const k of [...f.av,...f.ap])await del('p:'+k);DB.fiches=DB.fiches.filter(x=>x!==f);await save();render()}}
- else if(a==='exp'){const o={v:8,db:DB,ph:{}};for(const k of await keys())if(String(k).startsWith('p:'))o.ph[k]=await get(k);
-  const fl=new File([JSON.stringify(o)],`coup-de-main-sauvegarde-${today()}.json`,{type:'application/json'});
+ else if(a==='saveNewC'){const l=$('#nc_l').value.trim();if(!l)return toast('Indique une désignation');DB.cat.unshift({id:uid(),met:$('#nc_m').value,type:'Terrain',label:l,refF:$('#nc_r').value.trim(),src:'Terrain',d:today()});await save();toast('Pièce ajoutée');render()}
+ else if(a==='sf'){if(!D.ok)return toast('Coche la vérification d’accès et de sécurité');const i=DB.fiches.findIndex(f=>f.id===D.id);i<0?DB.fiches.push(D):DB.fiches[i]=D;await save();await del('draft');D=null;toast('Fiche enregistrée');render()}
+ else if(a==='cp'){const t=devis(DB.fiches.find(f=>f.id===id));try{await navigator.clipboard.writeText(t);toast('Copié')}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('Copié')}}
+ else if(a==='df'){if(confirm('Supprimer cette fiche ?')){const f0=DB.fiches.find(x=>x.id===id);for(const k of [...(f0.av||[]),...(f0.ap||[])])await del('p:'+k);DB.fiches=DB.fiches.filter(x=>x.id!==id);await save();render()}}
+ else if(a==='exp'){const ph={};for(const k of await keys())if(String(k).startsWith('p:'))ph[k]=await get(k);const fl=new File([JSON.stringify({v:10,db:DB,ph})],`coup-de-main-${today()}.json`,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl]});else throw 0}catch(_){const u=URL.createObjectURL(fl),l=document.createElement('a');l.href=u;l.download=fl.name;document.body.appendChild(l);l.click();l.remove()}
-  DB.last=Date.now();await save();render()}
-});
-
-document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.a;
- if(t.dataset.p!=null){PRIX[t.dataset.p]=t.type==='checkbox'?t.checked:t.value;if($('#pres'))$('#pres').innerHTML=calcPrix();set('prix',PRIX);return}
- if(a==='impCsv'&&t.files[0]){
-  try{
-   const buf=await t.files[0].arrayBuffer();
-   let txt=new TextDecoder('utf-8').decode(buf);
-   if(txt.includes(''))txt=new TextDecoder('windows-1252').decode(buf);
-   const met=$('#csvMet')?$('#csvMet').value:'auto';
-   const res=importFoussierCSV(txt,met);
-   if(!res){toast('⚠️ Fichier CSV vide ou illisible');return}
-   await save();showCsv=false;toast(`✅ ${res.added} ajoutée(s), ${res.updated} mise(s) à jour !`);render();
-  }catch(_){toast('⚠️ Erreur lecture CSV')}
- }
- else if(a==='scanPh'&&t.files[0]){scanPhoto=await compress(t.files[0]);render()}
- else if(a==='ph'&&t.files[0]){const id=uid();await set('p:'+id,await compress(t.files[0]));D[t.dataset.k].push(id);draft();render()}
- else if(a==='imp'&&t.files[0]){try{const o=JSON.parse(await t.files[0].text());if(!o.db||!confirm('Remplacer les données actuelles ?'))return;DB=o.db;for(const k in o.ph)await set(k,o.ph[k]);await save();toast('Sauvegarde restaurée');render()}catch(_){toast('Fichier invalide')}}
- else if(t.dataset.f!=null){F[t.dataset.f]=t.value;$('#res').innerHTML=cards(filt(),!!D)}
- else if(t.dataset.d){D[t.dataset.d]=t.type==='checkbox'?t.checked:t.value;$('#al').innerHTML=alerts(D);draft()}
-});
-
+  DB.last=Date.now();await save();render()}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 (async()=>{await openDB();DB=(await get('db'))||{cat:seed(),fiches:[],last:Date.now()};REL=(await get('rel'))||{};PRIX=(await get('prix'))||PRIX;D=(await get('draft'))||null;await save();render()})();
 </script></body></html>
